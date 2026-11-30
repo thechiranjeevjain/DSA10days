@@ -236,8 +236,38 @@ public final class WellsFargoHackerRankDsaSolutions {
         return endTimes.size();
     }
 
-    // LeetCode 844: O(n + m) time and O(1) auxiliary space.
+    // LeetCode 844: stack simulation, O(n + m) time and space.
     public static boolean backspaceCompare(String first, String second) {
+        Deque<Character> firstStack = applyBackspaces(first);
+        Deque<Character> secondStack = applyBackspaces(second);
+        if (firstStack.size() != secondStack.size()) {
+            return false;
+        }
+        while (!firstStack.isEmpty()) {
+            if (!firstStack.pop().equals(secondStack.pop())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Deque<Character> applyBackspaces(String text) {
+        Deque<Character> stack = new ArrayDeque<>();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '#') {
+                if (!stack.isEmpty()) {
+                    stack.pop();
+                }
+            } else {
+                stack.push(c);
+            }
+        }
+        return stack;
+    }
+
+    // Follow-up: O(n + m) time and O(1) auxiliary space.
+    public static boolean backspaceCompareConstantSpace(String first, String second) {
         int i = first.length() - 1;
         int j = second.length() - 1;
         while (i >= 0 || j >= 0) {

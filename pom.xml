@@ -12,9 +12,15 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.jupiter.version>5.13.4</junit.jupiter.version>
+        <dsa.build.directory>${project.basedir}/target</dsa.build.directory>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -24,6 +30,7 @@
     </dependencies>
 
     <build>
+        <directory>${dsa.build.directory}</directory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -37,5 +44,40 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>assessment-mastery</id>
+            <properties>
+                <dsa.build.directory>${project.basedir}/target/assessment-mastery</dsa.build.directory>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>org/chijai/day9/dp/session2/SubsetCapacity.java</include>
+                                <include>org/chijai/day9/dp/session2/SubsetVariations.java</include>
+                                <include>org/chijai/day1/Arrays/session4/Intervals/TeamFormation.java</include>
+                                <include>org/chijai/design/lld/MessageDelivery.java</include>
+                                <include>org/chijai/design/lld/TopRatedFoodOutlets.java</include>
+                                <include>org/chijai/patterns/PatternChapter.java</include>
+                                <include>org/chijai/patterns/binarysearch/BinarySearchPatternLab.java</include>
+                                <include>org/chijai/day9/dp/session2/PartitionEqualSubsetSum.java</include>
+                            </includes>
+                            <testIncludes>
+                                <testInclude>org/chijai/wellsfargo/mastery/**/*.java</testInclude>
+                                <testInclude>**/SubsetCapacityTest.java</testInclude>
+                                <testInclude>**/TeamFormationTest.java</testInclude>
+                                <testInclude>**/MessageDeliveryTest.java</testInclude>
+                                <testInclude>**/TopRatedFoodOutletsTest.java</testInclude>
+                            </testIncludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

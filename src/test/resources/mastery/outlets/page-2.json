@@ -1,0 +1,38 @@
+{
+  "page": 2,
+  "per_page": 3,
+  "total": 8,
+  "total_pages": 3,
+  "data": [
+    {
+      "id": 4,
+      "name": "D",
+      "city": "Offline",
+      "estimated_cost": 10,
+      "user_rating": {
+        "average_rating": 4.9,
+        "votes": 1
+      }
+    },
+    {
+      "id": 5,
+      "name": "E",
+      "city": "Offline",
+      "estimated_cost": 10,
+      "user_rating": {
+        "average_rating": 4.7,
+        "votes": 8
+      }
+    },
+    {
+      "id": 6,
+      "name": "F",
+      "city": "Offline",
+      "estimated_cost": 10,
+      "user_rating": {
+        "average_rating": 4.9,
+        "votes": 7
+      }
+    }
+  ]
+}

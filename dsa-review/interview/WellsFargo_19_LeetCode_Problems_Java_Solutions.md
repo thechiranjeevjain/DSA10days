@@ -1,10 +1,10 @@
 # Wells Fargo — 19 LeetCode Problems with Java Solutions
 
-All 19 problems from the supplied screenshot, ordered with common interview patterns first. Each entry includes the statement, an example, the derivation, the trade-offs, a spoken answer, complexity, and checks. The Java link opens the existing implementation for that problem. The screenshot is a practice list. [Live LeetCode company page](https://leetcode.com/company/wells-fargo/?favoriteSlug=wells-fargo-all&from=discuss_company_card).
+All 19 problems from the supplied screenshot, with the statement, example, derivation, trade-offs, Java solution or source link, complexity and checks together. The screenshot is a practice list. [Live LeetCode company page](https://leetcode.com/company/wells-fargo/?favoriteSlug=wells-fargo-all&from=discuss_company_card).
 
-Start with the Core 10, then use the Stretch 9 for extra pattern coverage. For a cold attempt, read the problem and example before opening the Java. The [eight-hour HackerRank guide](WellsFargo_HackerRank_8_Hour_Must_Cover.md) gives the overall schedule.
+Start with the Core 10, then use the Stretch 9 for extra pattern coverage. For a cold attempt, read the problem and example before revealing the Java. The [eight-hour HackerRank guide](WellsFargo_HackerRank_8_Hour_Must_Cover.md) gives the overall schedule.
 
-The Java links open the source file. Search for the class or method named under **Java entry point**. If your preview blocks local files, open `G:/TechStudyNotes/Codes/DSA10days` in your editor and use its file picker to open the linked filename.
+Where the repository already has a dedicated implementation, open the Java link beside the problem and search for the named entry point. The other solutions are inline. For judge submissions, use the supplied class, method name and node type, and add the needed `java.util` imports. The [runnable Java bank](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) includes a smoke runner for its examples.
 
 ## How to find a solution under interview pressure
 
@@ -19,7 +19,7 @@ If recall stalls, reveal one derivation step at a time.
 
 - **Classify by the work the solution must do.** “Interval problem” is too broad. Merging needs the union, meeting rooms need peak overlap, and taxi rides need the best compatible total reward.
 - **Compare the serious options.** Eliminate an approach when you have a counterexample, a cost that misses the target, or an operation the structure cannot do efficiently. If two approaches fit, choose the one you can implement and verify cleanly.
-- **Commit when you can state the invariant and dry-run a discriminating case.** Know what you store, how it changes, and what the answer is. If the optimal idea has stalled, state the correct baseline and its cost, then ask which work repeats or which detail the contract lets you discard.
+- **Start with the simplest solution that meets the constraints.** Commit when you can state the invariant and dry-run a discriminating case. Keep an optimization for the follow-up when it mainly saves memory and the simpler solution already meets the time and space limits.
 - **Give the interviewer the decision, reason, invariant, and one test.** Keep the initial explanation short. Mention a rejected approach when the comparison shows something important. Use the sample answers below as rehearsal prompts, then explain the same decisions in your own words.
 
 ## Problem index
@@ -216,7 +216,7 @@ Medium · [LeetCode 200](https://leetcode.com/problems/number-of-islands/) · [I
 
 ## 713. Subarray Product Less Than K
 
-Medium · [LeetCode 713](https://leetcode.com/problems/subarray-product-less-than-k/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Medium · [LeetCode 713](https://leetcode.com/problems/subarray-product-less-than-k/)
 
 **Problem.** Given positive integers and a threshold `k`, count contiguous nonempty subarrays whose product is strictly below `k`.
 
@@ -241,7 +241,26 @@ Medium · [LeetCode 713](https://leetcode.com/problems/subarray-product-less-tha
 
 **Trade-off.** An incremental-product nested scan is straightforward but still quadratic. The moving window gains linear time because both boundaries only move forward. With zeros, division and the shortcut for `k <= 1` need separate handling. With negatives, the suffix argument itself breaks.
 
-**Java entry point.** `subarrayProductLessThanK` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static int subarrayProductLessThanK(int[] values, int k) {
+    if (k <= 1) {
+        return 0;
+    }
+    long product = 1;
+    int left = 0;
+    int answer = 0;
+    for (int right = 0; right < values.length; right++) {
+        product *= values[right];
+        while (product >= k) {
+            product /= values[left++];
+        }
+        answer += right - left + 1;
+    }
+    return answer;
+}
+```
 
 **Complexity.** `O(n)` time, `O(1)` auxiliary space.
 
@@ -249,7 +268,7 @@ Medium · [LeetCode 713](https://leetcode.com/problems/subarray-product-less-tha
 
 ## 1768. Merge Strings Alternately
 
-Easy · [LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/)
 
 **Problem.** Take alternating characters from the first and second strings, starting with the first. Once one is exhausted, append the rest of the other.
 
@@ -274,7 +293,22 @@ Easy · [LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/
 
 **Trade-off.** A builder with one shared index avoids separate remainder logic. A two-pointer loop plus a tail append is equally valid and can express bulk appending clearly. Both take linear time and output space. If the unit becomes a Unicode code point, switch the traversal unit before reusing either implementation.
 
-**Java entry point.** `mergeAlternately` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static String mergeAlternately(String first, String second) {
+    StringBuilder answer = new StringBuilder(first.length() + second.length());
+    for (int i = 0; i < Math.max(first.length(), second.length()); i++) {
+        if (i < first.length()) {
+            answer.append(first.charAt(i));
+        }
+        if (i < second.length()) {
+            answer.append(second.charAt(i));
+        }
+    }
+    return answer.toString();
+}
+```
 
 **Complexity.** `O(n+m)` time and `O(n+m)` buffer/output space.
 
@@ -282,7 +316,7 @@ Easy · [LeetCode 1768](https://leetcode.com/problems/merge-strings-alternately/
 
 ## 796. Rotate String
 
-Easy · [LeetCode 796](https://leetcode.com/problems/rotate-string/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 796](https://leetcode.com/problems/rotate-string/)
 
 **Problem.** Decide whether `goal` can be formed from `s` by repeated left rotations, moving the first character to the end each time. Zero rotations are allowed.
 
@@ -307,7 +341,13 @@ Easy · [LeetCode 796](https://leetcode.com/problems/rotate-string/) · [WellsFa
 
 **Trade-off.** Doubling makes the cyclic check easy to implement and costs `O(n)` extra space. The search bound depends on the substring algorithm. For a guaranteed linear bound, run KMP with a prefix table and scan the doubled input virtually using modular indexing.
 
-**Java entry point.** `rotateString` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static boolean rotateString(String s, String goal) {
+    return s.length() == goal.length() && (s + s).contains(goal);
+}
+```
 
 **Complexity.** `O(n)` extra space for doubling. Search time depends on the substring implementation and can be `O(n²)` with naive matching. KMP gives guaranteed `O(n)` time if required.
 
@@ -315,7 +355,7 @@ Easy · [LeetCode 796](https://leetcode.com/problems/rotate-string/) · [WellsFa
 
 ## 2696. Minimum Length After Removing Substrings
 
-Easy · [LeetCode 2696](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 2696](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/)
 
 **Problem.** Given an uppercase string, repeatedly delete adjacent `AB` or `CD`. Deletions can join previously separated characters. Return the smallest remaining length.
 
@@ -340,7 +380,23 @@ Easy · [LeetCode 2696](https://leetcode.com/problems/minimum-string-length-afte
 
 **Trade-off.** Repeated string replacement is short but may rescan the string for every round. A stack or writable character buffer spends linear storage to preserve the only prefix that still matters. The character buffer can avoid boxing. Greedy removal depends on these exact deletion rules.
 
-**Java entry point.** `minimumLengthAfterRemovingSubstrings` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static int minimumLengthAfterRemovingSubstrings(String s) {
+    Deque<Character> stack = new ArrayDeque<>();
+    for (char current : s.toCharArray()) {
+        if (!stack.isEmpty()
+                && (stack.peekLast() == 'A' && current == 'B'
+                || stack.peekLast() == 'C' && current == 'D')) {
+            stack.removeLast();
+        } else {
+            stack.addLast(current);
+        }
+    }
+    return stack.size();
+}
+```
 
 **Complexity.** `O(n)` time, `O(n)` auxiliary space.
 
@@ -348,7 +404,7 @@ Easy · [LeetCode 2696](https://leetcode.com/problems/minimum-string-length-afte
 
 ## 844. Backspace String Compare
 
-Easy · [LeetCode 844](https://leetcode.com/problems/backspace-string-compare/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 844](https://leetcode.com/problems/backspace-string-compare/)
 
 **Problem.** A `#` deletes the most recent surviving character, if any. Compare the two strings after all deletions.
 
@@ -356,28 +412,102 @@ Easy · [LeetCode 844](https://leetcode.com/problems/backspace-string-compare/) 
 
 ### How to derive it in an interview
 
-1. **Notice.** Read `#` as deleting a character to its left. From right to left, you encounter a deletion before the character it may erase. That allows you to skip instead of storing the surviving string.
-2. **Rule out.** Building two strings with stacks is a valid linear-time baseline. Comparing raw positions fails because a later `#` can erase the character you just compared. Reverse traversal keeps the same time and removes the buffers.
-3. **Build.** Use one pointer per string and a local count of pending deletions to find the next visible character. `#` increases the count. An ordinary character consumes one skip or is visible if none remain.
-4. **Verify.** Each comparison uses the next surviving character from the right in both strings. If only one has a survivor, return false. Excess backspaces disappear when the pointer runs out of characters.
+1. **Notice.** Imagine typing into an editor. An ordinary character goes at the end. `#` removes the last character that is still there. That is push and pop.
+2. **Rule out.** Comparing raw positions can reject two strings that become equal after later edits. Simulate the edits on each string first.
+3. **Build.** Read left to right. Use `Deque<Character> stack = new ArrayDeque<>()`. Call `push(c)` for a normal character. Call `pop()` for `#` when the stack has a character. Compare the two stacks by size, then pop and compare one character from each.
+4. **Verify.** After each input character, the stack holds exactly what the editor would show so far. In `"xy##a"`, the stack goes `"x"` → `"xy"` → `"x"` → `""` → `"a"`. In `"#a"`, the first `#` leaves the empty stack alone, then `a` is pushed.
 
-**Pattern.** Reverse two pointers.
+**Pattern.** Stack simulation.
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Comparison after edits. A forward stack is a complete linear baseline. Commit to a reverse scan when the interviewer expects constant extra space or invites an improvement.
+**What this reduces to and when to commit.** Each edit affects the end of the text so far. Use the stack as soon as you see that only the last surviving character can be removed.
 
-**Where to save time.** Skip comparing raw positions or trying to align indices across the two strings. Past deletions affect where a visible character lies in its own string. The two pointers can advance independently.
+**Where to save time.** Use one helper to apply the edits to both strings. The top is the last surviving character, so popping from both stacks compares the results in the same right-to-left order. Compare the characters by value.
 
-**How I’d explain it aloud.** “A forward pass can build both results. I can avoid those buffers by scanning backward. A backspace tells me to skip a character I haven’t reached yet. I’ll compare the next visible characters and check whether both sides finish together.”
+**How I’d explain it aloud.** “I’ll simulate typing each string. A normal character pushes onto the stack. A backspace pops when the stack has a character. The stack holds the edited text after every step, so I’ll compare the two final texts.”
 
-**Trade-off.** A forward stack is easier to write and test and takes `O(n+m)` extra space. Reverse skipping keeps the same linear time with `O(1)` extra space, at the cost of more boundary checks. Use the forward version if the task changes to producing the edited strings.
+**Trade-off.** The stack stores both edited strings in linear time and uses `O(n+m)` extra space. For an `O(1)` space follow-up, scan from right to left with a pending-backspace count and compare the next surviving characters.
 
-**Java entry point.** `backspaceCompare` in the Wells Fargo solution bank.
+### Version 1 — Java stack solution using `push` and `pop`
 
-**Complexity.** `O(n+m)` time, `O(1)` auxiliary space.
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
 
-**Checks.** Leading backspaces have no effect once a pointer runs off the left edge. Test one empty result against a nonempty result.
+public static boolean backspaceCompare(String first, String second) {
+    Deque<Character> firstStack = applyBackspaces(first);
+    Deque<Character> secondStack = applyBackspaces(second);
+    if (firstStack.size() != secondStack.size()) {
+        return false;
+    }
+    while (!firstStack.isEmpty()) {
+        if (!firstStack.pop().equals(secondStack.pop())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+private static Deque<Character> applyBackspaces(String text) {
+    Deque<Character> stack = new ArrayDeque<>();
+    for (int i = 0; i < text.length(); i++) {
+        char c = text.charAt(i);
+        if (c == '#') {
+            if (!stack.isEmpty()) {
+                stack.pop();
+            }
+        } else {
+            stack.push(c);
+        }
+    }
+    return stack;
+}
+```
+
+**Version 1 complexity.** `O(n+m)` time and `O(n+m)` worst-case auxiliary space for the stacks.
+
+### Version 2 — Reverse scan with constant space
+
+`previousVisibleIndex` walks backwards, counting backspaces until it finds a character that survives or reaches the start. Advance the two strings independently. If either runs out, they match only if both have run out.
+
+```java
+public static boolean backspaceCompareConstantSpace(String first, String second) {
+    int i = first.length() - 1;
+    int j = second.length() - 1;
+    while (i >= 0 || j >= 0) {
+        i = previousVisibleIndex(first, i);
+        j = previousVisibleIndex(second, j);
+        if (i < 0 || j < 0) {
+            return i == j;
+        }
+        if (first.charAt(i--) != second.charAt(j--)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+private static int previousVisibleIndex(String value, int index) {
+    int skipped = 0;
+    while (index >= 0) {
+        if (value.charAt(index) == '#') {
+            skipped++;
+            index--;
+        } else if (skipped > 0) {
+            skipped--;
+            index--;
+        } else {
+            break;
+        }
+    }
+    return index;
+}
+```
+
+**Version 2 complexity.** `O(n+m)` time and `O(1)` auxiliary space. The indices only move left.
+
+**Checks.** `"a##"` and `"#"` both become empty. `"a#"` and `"a"` differ. `"ab#c"` and `"ad#c"` both become `"ac"`.
 
 ## 160. Intersection of Two Linked Lists
 
@@ -398,7 +528,7 @@ Easy · [LeetCode 160](https://leetcode.com/problems/intersection-of-two-linked-
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Shared node identity in two acyclic lists. Commit to aligning the suffixes once you identify the unequal prefixes as the only obstacle.
+**What this reduces to and when to commit.** Shared node identity in two acyclic lists. The easiest way to see the alignment is to count both lengths, advance the longer list by the difference, then walk together. The two pointers now have the same distance to the end. Return the first pair that satisfies `left == right`, or `null`.
 
 **Where to save time.** Skip comparing values and mutating pointers in the lists. A reference set works with extra space. Counting lengths and advancing the longer list is a sound fallback if the switch-on-null proof does not come quickly.
 
@@ -406,9 +536,12 @@ Easy · [LeetCode 160](https://leetcode.com/problems/intersection-of-two-linked-
 
 **Trade-off.** A reference set skips alignment reasoning but stores up to one whole list. Both length alignment and pointer switching use constant space and linear time. Pick length alignment when it makes the proof clearer. Switch heads to avoid a separate counting pass.
 
-**Java entry point.** `OptimalSolution.getIntersectionNode` in the linked DSA10days topic file.
+Both complete implementations are in the Java file linked above.
 
-**Complexity.** `O(n+m)` time, `O(1)` auxiliary space.
+| Version | Java entry point | Time | Auxiliary space |
+|---|---|---|---|
+| **1. Align by length** | `LengthAlignmentSolution.getIntersectionNode` | `O(n+m)` | `O(1)` |
+| **2. Switch heads** | `OptimalSolution.getIntersectionNode` | `O(n+m)` | `O(1)` |
 
 **Checks.** Use reference equality (`==`). The judge supplies its `ListNode` type, so keep only the method when adapting the local snippet.
 
@@ -431,17 +564,20 @@ Medium · [LeetCode 253](https://leetcode.com/problems/meeting-rooms-ii/) · [In
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Peak concurrent demand. Commit once you can expire finished meetings using the earliest end and distinguish the current active count from its peak.
+**What this reduces to and when to commit.** The count is the peak number of meetings running at once. For a count-only question, the timeline version is easy to derive. Sort starts and ends separately. Advance the next event in time order, adding `1` at a start and subtracting `1` at an end. Process an end first when times tie. Keep the peak of that counter.
 
 **Where to save time.** Merging ranges loses counts. Either an event sweep or an active heap is enough. If you use the active heap, remove all finished meetings and retain the maximum size, because the final size can be smaller.
 
 **How I’d explain it aloud.** “I’ll process meetings in start order and remove all end times at or before the next start. Then I add that meeting and update the peak. The heap holds exactly the meetings running together. I’ll test a finish at 5 followed by a start at 5, and a later meeting after the peak has dropped.”
 
-**Trade-off.** The linked heap tracks active end times, removes all finished meetings, and records the peak. Sorting start and end arrays separately also works for a count. If actual room IDs are required, keep `(end, roomId)` per allocated room and reuse one available room per meeting. Each variant has a different heap-size interpretation. [Sorted start/end variant in IntervalActiveMinHeap.java](../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/IntervalActiveMinHeap.java). Search for `MeetingRoomsIISortedStartsEnds`.
+**Trade-off.** The linked heap tracks active end times, removes all finished meetings, and records the peak. Sorting start and end arrays separately also works for a count. If actual room IDs are required, keep `(end, roomId)` per allocated room and reuse one available room per meeting. Each variant has a different heap-size interpretation. The same file has the sorted start/end variant, `MeetingRoomsIISortedStartsEnds`.
 
-**Java entry point.** `MeetingRoomsIIActiveHeap.minMeetingRooms` in the linked DSA10days topic file.
+Both complete count implementations are in the Java file linked above. For assigned room IDs, extend the heap version to retain room identity.
 
-**Complexity.** `O(n log n)` time, `O(n)` auxiliary space.
+| Version | Java entry point | Time | Auxiliary space |
+|---|---|---|---|
+| **1. Sweep sorted starts and ends** | `MeetingRoomsIISortedStartsEnds.minMeetingRooms` | `O(n log n)` | `O(n)` for the endpoint arrays |
+| **2. Track active ends in a min-heap** | `MeetingRoomsIIActiveHeap.minMeetingRooms` | `O(n log n)` | `O(n)` in the worst case |
 
 **Checks.** Retire ends with `<= start` and return the recorded peak. The linked method accepts `Interval[]` and sorts that array in place. Use the file’s adapter or the judge’s `int[][]` input when recreating it.
 
@@ -464,89 +600,247 @@ Medium · [LeetCode 146](https://leetcode.com/problems/lru-cache/) · [LruCache.
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Two independent requirements drive the design. Find by key and move a known entry in recency order. Commit once both checks are constant time with a hash map and a doubly linked list.
+**What this reduces to and when to commit.** You need fast lookup and access order. Ask whether `LinkedHashMap` is allowed. With access order enabled, a hit refreshes the entry and `removeEldestEntry` can evict when `size() > capacity`. For an implementation-from-scratch prompt, use the hash map and doubly linked list described above.
 
 **Where to save time.** Skip timestamps plus a scan or heap if the requirement is average `O(1)`. An access-ordered `LinkedHashMap` is viable if library shortcuts are allowed. Use the explicit map-and-list version when the interview is testing the internals.
 
 **How I’d explain it aloud.** “The map locates a node by key, and the list tells me which key is least recent. A hit or update moves that node to the recent end in constant time. Only a new insert at capacity evicts. I’ll test that updating an existing key changes recency without removing another key.”
 
-**Trade-off.** The manual list makes recency and pointer mutation explicit. Access-ordered `LinkedHashMap` gives the same average time and space with less code if the interviewer allows it. Both have mutable recency on reads, so a concurrent map alone cannot preserve the combined lookup-and-recency invariant. [Library variant in LruCache.java](../../src/main/java/org/chijai/day4/LinkedList/session3/LruCache.java). Search for `LRUCacheJava`.
+**Trade-off.** The manual list makes recency and pointer mutation explicit. Access-ordered `LinkedHashMap` gives the same average time and space with less code if the interviewer allows it. Both have mutable recency on reads, so a concurrent map alone cannot preserve the combined lookup-and-recency invariant. The same file has the library variant, `LRUCacheJava`.
 
-**Java entry point.** `LRUCache` in the linked DSA10days topic file.
+Both complete implementations are in the Java file linked above.
 
-**Complexity.** Average `O(1)` per operation, `O(capacity)` space.
+| Version | Java class | Time per `get` or `put` | Space |
+|---|---|---|---|
+| **1. Access-ordered `LinkedHashMap`** | `LRUCacheJava` | Average `O(1)` | `O(capacity)` |
+| **2. Manual map and doubly linked list** | `LRUCache` | Average `O(1)` | `O(capacity)` |
 
 **Checks.** Updating an existing key refreshes its position without allocating a second node or evicting a peer. In the linked implementation, `head.next` is most recent and `tail.prev` is least recent.
 
 ## 696. Count Binary Substrings
 
-Easy · [LeetCode 696](https://leetcode.com/problems/count-binary-substrings/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 696](https://leetcode.com/problems/count-binary-substrings/)
 
 **Problem.** Count contiguous substrings where zeros and ones appear in exactly two consecutive runs of equal length. Count occurrences at different positions separately.
 
 **Example.** `"00011" → 2` (`"01"` and `"0011"`).
 
+### Draw the runs first
+
+Put a divider every time the digit changes. A valid substring takes some characters immediately to the left of **one** divider and the same number immediately to its right.
+
+```text
+000 | 11 | 0
+ 3     2   1   run lengths
+```
+
+| Divider | Take one from each side | Take two from each side | Count |
+|---|---|---|---:|
+| `000 \| 11` | `01` | `0011` | 2 |
+| `11 \| 0` | `10` | The right side has one digit | 1 |
+
+The total is `2 + 1 = 3`. With run lengths `3` and `2`, the shorter side gives you two choices for the size, `1` and `2`. That is where `min(3, 2)` comes from. Each size determines exactly one substring at that divider.
+
 ### How to derive it in an interview
 
-1. **Notice.** Ask where a valid substring can cross from zeros to ones or vice versa. It has exactly one such boundary and takes the same number of characters from both adjacent runs.
-2. **Rule out.** Enumerating substrings repeats counts. Counting only the number of zeros and ones wrongly accepts `0101`, which crosses three boundaries. Once the boundary is fixed, the only choice is how far to extend on each side.
-3. **Build.** For adjacent runs of lengths `a` and `b`, every length from 1 through `min(a,b)` gives exactly one valid substring. Walk the runs and keep just the previous and current lengths.
-4. **Verify.** Each valid occurrence belongs to one boundary. Add `min(previous,current)` once for each boundary and flush the final one after the loop.
+1. **Notice.** A valid substring changes digit exactly once. Mark every change in the input.
+2. **Rule out.** Equal totals alone would accept `0101`. Its three changes show why the run boundaries matter.
+3. **Build.** Write the run lengths. For each adjacent pair, take the smaller count and add it to the answer.
+4. **Verify.** Every valid occurrence uses one divider and one size. Since the divider and size determine the start and end, each occurrence is counted once.
 
 **Pattern.** Adjacent run lengths.
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Count substrings with exactly one run boundary and equal extension on both sides. Commit to storing two run lengths once the two halves are forced by a boundary.
+**What this reduces to and when to commit.** Count the matching sizes around each divider. Start with the run list because the two passes follow the drawing directly.
 
 **Where to save time.** Skip prefix balance because `0101` also has equal counts but crosses multiple boundaries. Skip a general sliding window because valid answers are determined by the neighboring runs.
 
-**How I’d explain it aloud.** “Each valid substring crosses exactly one transition. For adjacent runs of lengths `a` and `b`, I can extend equally on both sides by any size from 1 to `min(a,b)`. I’ll sum that once per boundary and remember the last run pair.”
+**How I’d explain it aloud.** “I’ll split the string into runs of the same digit. A valid substring crosses one divider. Around each divider I can take one from each side, then two, until I run out on the shorter side. I’ll add the shorter run length for every pair.”
 
-**Trade-off.** Tracking just the current and previous run is enough for counting. Saving all run lengths costs linear space and helps only if later queries need those runs. If the task asks to list each matching substring, retain positions and account for the size of the requested output.
+**Trade-off.** The run list makes the adjacent pairs visible and uses space for every run. The constant-space version counts a valid substring as soon as it reaches that substring’s last digit. If the task asks you to return the matching substrings, retain each divider’s position and account for the output size.
 
-**Java entry point.** `countBinarySubstrings` in the Wells Fargo solution bank.
+### Version 1 — List the runs, then add the smaller lengths
 
-**Complexity.** `O(n)` time, `O(1)` auxiliary space.
+```java
+import java.util.ArrayList;
+import java.util.List;
 
-**Checks.** Add the final boundary after the loop. Equal total zeros and ones alone would incorrectly accept alternating strings with more than two runs.
+public static int countBinarySubstringsByRuns(String s) {
+    List<Integer> runs = new ArrayList<>();
+    int start = 0;
+    while (start < s.length()) {
+        int end = start + 1;
+        while (end < s.length() && s.charAt(end) == s.charAt(start)) {
+            end++;
+        }
+        runs.add(end - start);
+        start = end;
+    }
+
+    int answer = 0;
+    for (int i = 1; i < runs.size(); i++) {
+        answer += Math.min(runs.get(i - 1), runs.get(i));
+    }
+    return answer;
+}
+```
+
+**Version 1 complexity.** `O(n)` time because the first pass visits each character and the second pass visits each run. `O(r)` auxiliary space for `r` runs, or `O(n)` when every digit alternates.
+
+### Version 2 — Count at each ending position
+
+At each position, ask **“Do I have enough characters on the left to match the characters I’ve taken on the right?”** The latest divider fixes where the right half starts. `currentGroupLength` is how many characters you **require** on the left, and `previousGroupLength` is how many are **available**. If available is at least required, the substring is uniquely determined. Start at index `1` because an answer needs at least two digits.
+
+For `AAA | BBBB` (think `000 | 1111`), there are three characters available on the left throughout the right run.
+
+| Right half so far | Required from the left | Check | New substring |
+|---|---:|---|---|
+| `B` | 1 | `3 >= 1` | `AB` |
+| `BB` | 2 | `3 >= 2` | `AABB` |
+| `BBB` | 3 | `3 >= 3` | `AAABBB` |
+| `BBBB` | 4 | `3 >= 4` is false | — |
+
+The three matches are counted as soon as they end. The fourth `B` would require a fourth `A` on the left.
+
+```java
+public int countBinarySubstrings(String s) {
+    int previousGroupLength = 0;
+    int currentGroupLength = 1;
+    int validSubstringCount = 0;
+
+    for (int i = 1; i < s.length(); i++) {
+        char currentChar = s.charAt(i);
+        char previousChar = s.charAt(i - 1);
+
+        if (currentChar == previousChar) {
+            // Extend the current consecutive group
+            currentGroupLength++;
+        } else {
+            // Remember the completed group
+            previousGroupLength = currentGroupLength;
+
+            // Start a new group
+            currentGroupLength = 1;
+        }
+
+        int availableCharacters = previousGroupLength;
+        int requiredCharacters = currentGroupLength;
+        // For AAA | BBBB, availableCharacters stays at 3.
+        // requiredCharacters = 1 -> 3 >= 1 -> count AB
+        // requiredCharacters = 2 -> 3 >= 2 -> count AABB
+        // requiredCharacters = 3 -> 3 >= 3 -> count AAABBB
+        // requiredCharacters = 4 -> 3 >= 4 is false -> count stays at 3
+        if (availableCharacters >= requiredCharacters) {
+            validSubstringCount++;
+        }
+    }
+
+    return validSubstringCount;
+}
+```
+
+**Version 2 complexity.** `O(n)` time and `O(1)` auxiliary space.
+
+**Checks for both.** `"000110" → 3`, `"000" → 0`, and `"0101" → 3`. In `"0101"`, the three length-two occurrences count. The whole string crosses three dividers.
 
 ## 2062. Count Vowel Substrings
 
-Easy · [LeetCode 2062](https://leetcode.com/problems/count-vowel-substrings-of-a-string/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Easy · [LeetCode 2062](https://leetcode.com/problems/count-vowel-substrings-of-a-string/)
 
-**Problem.** Count contiguous substrings that contain only lowercase vowels and include all five distinct vowels at least once.
+**Problem.** Count contiguous substrings that contain only lowercase vowels and include all five distinct vowels at least once. The input has at most 100 characters.
 
 **Example.** `"baeioua" → 3` (`"aeiou"`, `"aeioua"`, `"eioua"`).
 
 ### How to derive it in an interview
 
-1. **Notice.** Separate the two conditions. A consonant splits the input into independent runs. Inside a run, a valid answer needs exactly five distinct vowels, with repeats allowed.
-2. **Rule out.** A nested scan can count them directly. A window rule that simply counts all suffixes whenever it sees all five overcounts, because a shorter suffix can lose a vowel.
-3. **Build.** Count a condition that survives deleting from the left. If a window has at most `k` distinct vowels, every suffix also has at most `k`. Count all suffixes in that window. Subtract the at-most-four count from the at-most-five count to keep exactly five.
-4. **Verify.** In each pass, after shrinking, the window is the longest suffix within its distinct-vowel limit. Each right endpoint contributes precisely the valid suffixes. Reset at consonants so no counted substring spans a separator.
+1. **Notice.** A substring is determined by its start and end. With at most 100 characters there are at most 5,050 pairs to examine. A consonant makes every longer substring from that start invalid.
+2. **Rule out.** Counting vowels alone gives a false positive for `"aaaaa"`. Track which distinct vowels you have seen.
+3. **Build.** For each start, extend the end. Stop at a consonant. Record the current vowel in a five-element array. Once you have all five, add one to the answer for this end.
+4. **Verify.** The array describes exactly `word[start..end]` so far. Each valid pair contributes once. If the next character is still a vowel, that longer substring also counts.
 
-**Pattern.** Two sliding windows.
+**Pattern.** Enumerate start and end with a fixed-size presence array.
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Count substrings satisfying both an alphabet restriction and exact distinct coverage. Commit to independent vowel runs and at-most subtraction once you see that deleting from a window can destroy exact coverage.
+**What this reduces to and when to commit.** Count vowel-only ranges containing every vowel. The published bound makes a direct scan a good first answer.
 
-**Where to save time.** Skip treating all vowel-only substrings as answers or adding every suffix of a window with all five. If you cannot derive subtraction under pressure, a nested scan that stops at a consonant is a clear baseline and keeps both conditions visible.
+**Where to save time.** Carry the five flags forward as the end moves. This lets you test a longer substring without scanning its prefix again.
 
-**How I’d explain it aloud.** “Consonants split the input into independent runs. Inside a run I need exactly five distinct vowels. The at-most condition lets me count all valid suffixes, so I’ll count at most five and subtract at most four.”
+**How I’d explain it aloud.** “I’ll try each start and extend until a consonant. I’ll record distinct vowels as I go and count each end that gives me all five. The string is short enough to check those pairs directly.”
 
-**Trade-off.** The quadratic scan is a sound small-input baseline. Two at-most passes give linear time and a reusable exact-count pattern. A one-pass last-occurrence approach is also possible for these five fixed vowels, but it replaces the reusable window logic with vowel-specific bookkeeping.
+**Trade-off.** The direct scan is easy to dry-run. For a larger input, use the two linear sliding-window passes in Version 2.
 
-**Java entry point.** `countVowelSubstrings` in the Wells Fargo solution bank.
+### Version 1 — Direct scan with five flags
 
-**Complexity.** `O(n)` time with two passes, `O(1)` auxiliary space because the map has at most five keys.
+```java
+public static int countVowelSubstrings(String word) {
+    int answer = 0;
+    for (int start = 0; start < word.length(); start++) {
+        boolean[] seen = new boolean[5];
+        int distinct = 0;
+        for (int end = start; end < word.length(); end++) {
+            int vowel = "aeiou".indexOf(word.charAt(end));
+            if (vowel < 0) {
+                break;
+            }
+            if (!seen[vowel]) {
+                seen[vowel] = true;
+                distinct++;
+            }
+            if (distinct == 5) {
+                answer++;
+            }
+        }
+    }
+    return answer;
+}
+```
 
-**Checks.** Do not count across consonants. Keep a vowel in the map until its last occurrence leaves the window.
+**Version 1 complexity.** `O(n²)` time and `O(1)` auxiliary space. Each start uses five flags.
+
+### Version 2 — Linear sliding windows
+
+Count vowel-only substrings with at most five distinct vowels, then subtract the number with at most four. For a window satisfying the limit, all its suffixes satisfy it too, so add `right - left + 1`. Reset the window at every consonant.
+
+```java
+public static int countVowelSubstringsLinear(String word) {
+    return countVowelWindowsAtMostDistinct(word, 5) - countVowelWindowsAtMostDistinct(word, 4);
+}
+
+private static int countVowelWindowsAtMostDistinct(String word, int limit) {
+    Map<Character, Integer> frequencies = new HashMap<>();
+    int answer = 0;
+    int left = 0;
+    for (int right = 0; right < word.length(); right++) {
+        char current = word.charAt(right);
+        if (!isVowel(current)) {
+            frequencies.clear();
+            left = right + 1;
+            continue;
+        }
+        frequencies.merge(current, 1, Integer::sum);
+        while (frequencies.size() > limit) {
+            char removed = word.charAt(left++);
+            frequencies.compute(removed, (ignored, count) -> count == 1 ? null : count - 1);
+        }
+        answer += right - left + 1;
+    }
+    return answer;
+}
+
+private static boolean isVowel(char value) {
+    return value == 'a' || value == 'e' || value == 'i' || value == 'o' || value == 'u';
+}
+```
+
+**Version 2 complexity.** `O(n)` time across both passes and `O(1)` auxiliary space because the frequency map has at most five keys.
+
+**Checks.** `"aaaaa" → 0`, `"aeiouu" → 2`, and `"aeibou" → 0`. The last example has all five vowels across the full string, with a consonant between them.
 
 ## 2904. Shortest and Lexicographically Smallest Beautiful String
 
-Medium · [LeetCode 2904](https://leetcode.com/problems/shortest-and-lexicographically-smallest-beautiful-string/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Medium · [LeetCode 2904](https://leetcode.com/problems/shortest-and-lexicographically-smallest-beautiful-string/)
 
 **Problem.** Given a binary string and a positive `k`, return the shortest substring containing exactly `k` ones. Break length ties lexicographically and return `""` if there is no candidate.
 
@@ -571,7 +865,31 @@ Medium · [LeetCode 2904](https://leetcode.com/problems/shortest-and-lexicograph
 
 **Trade-off.** Quadratic enumeration is simple and fits the given bound. Tracking the positions of ones reduces candidate generation to groups of consecutive ones when the input grows. Equal-length lexicographic comparisons can still be costly, so a faster candidate scan alone does not establish an overall linear bound.
 
-**Java entry point.** `shortestBeautifulSubstring` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static String shortestBeautifulSubstring(String s, int k) {
+    if (k == 0) {
+        return "";
+    }
+    String best = null;
+    for (int left = 0; left < s.length(); left++) {
+        int ones = 0;
+        for (int right = left; right < s.length(); right++) {
+            ones += s.charAt(right) == '1' ? 1 : 0;
+            if (ones == k) {
+                String candidate = s.substring(left, right + 1);
+                if (best == null || candidate.length() < best.length()
+                        || candidate.length() == best.length() && candidate.compareTo(best) < 0) {
+                    best = candidate;
+                }
+                break;
+            }
+        }
+    }
+    return best == null ? "" : best;
+}
+```
 
 **Complexity.** `O(n²)` time including substring copying and tie comparisons, since there is at most one candidate per start. `O(n)` peak extra space for live candidate and best strings.
 
@@ -579,7 +897,7 @@ Medium · [LeetCode 2904](https://leetcode.com/problems/shortest-and-lexicograph
 
 ## 93. Restore IP Addresses
 
-Medium · [LeetCode 93](https://leetcode.com/problems/restore-ip-addresses/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Medium · [LeetCode 93](https://leetcode.com/problems/restore-ip-addresses/)
 
 **Problem.** Insert three dots into a digit string to produce every valid IPv4 address without changing digit order. Each of the four segments must be `0` through `255`. Multi-digit segments cannot start with zero.
 
@@ -604,7 +922,39 @@ Medium · [LeetCode 93](https://leetcode.com/problems/restore-ip-addresses/) · 
 
 **Trade-off.** Checking all three cut positions is easy to audit with such a small search. Backtracking prunes impossible lengths and invalid segments earlier and keeps validation local. If the output were only a count under generalized segment rules, a memoized count could avoid materializing results.
 
-**Java entry point.** `restoreIpAddresses` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static List<String> restoreIpAddresses(String digits) {
+    List<String> answer = new ArrayList<>();
+    restoreIp(digits, 0, new ArrayList<>(), answer);
+    return answer;
+}
+
+private static void restoreIp(String digits, int index, List<String> parts, List<String> answer) {
+    int partsRemaining = 4 - parts.size();
+    int charactersRemaining = digits.length() - index;
+    if (charactersRemaining < partsRemaining || charactersRemaining > 3 * partsRemaining) {
+        return;
+    }
+    if (parts.size() == 4) {
+        answer.add(String.join(".", parts));
+        return;
+    }
+    for (int length = 1; length <= 3 && index + length <= digits.length(); length++) {
+        if (length > 1 && digits.charAt(index) == '0') {
+            break;
+        }
+        String part = digits.substring(index, index + length);
+        if (Integer.parseInt(part) > 255) {
+            break;
+        }
+        parts.add(part);
+        restoreIp(digits, index + length, parts, answer);
+        parts.remove(parts.size() - 1);
+    }
+}
+```
 
 **Complexity.** Constant-size search bounded by `O(3⁴)` branches, `O(4)` recursion depth plus output. Segment parsing is bounded to three digits.
 
@@ -612,7 +962,7 @@ Medium · [LeetCode 93](https://leetcode.com/problems/restore-ip-addresses/) · 
 
 ## 2008. Maximum Earnings From Taxi
 
-Medium · [LeetCode 2008](https://leetcode.com/problems/maximum-earnings-from-taxi/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Medium · [LeetCode 2008](https://leetcode.com/problems/maximum-earnings-from-taxi/)
 
 **Problem.** A taxi travels forward along points `1` through `n`. Each ride `[start,end,tip]` earns `end-start+tip`. Carry at most one passenger at a time, with drop-off and next pickup allowed at the same point. Return the highest total earnings.
 
@@ -620,32 +970,87 @@ Medium · [LeetCode 2008](https://leetcode.com/problems/maximum-earnings-from-ta
 
 ### How to derive it in an interview
 
-1. **Notice.** Convert every ride into a time interval with a reward. Non-overlap is the same constraint as meeting scheduling, but rewards vary, so you need the highest-value schedule.
+1. **Notice.** The taxi moves only forward. When you reach point `x` without a passenger, your last action was either driving empty from `x - 1` or finishing a ride at `x`.
 2. **Rule out.** Greedy earliest end can take a cheap short ride that blocks a valuable long one. Greedy highest individual reward can lose to several compatible rides. For example, rewards 5 and 5 on touching rides beat a conflicting ride worth 9.
-3. **Build.** Sort by end and define `best[i]` over the first `i` rides. If the next ride is skipped, reuse the old answer. If taken, add its reward to the best prefix of rides that end by its start. End order makes that prefix findable with binary search.
-4. **Verify.** Every optimal schedule over the processed prefix either takes or skips its last candidate in end order. Taking it rules out all later-ending overlaps. The recurrence covers both cases, including drop-off and pickup at the same point.
+3. **Build.** Define `best[x]` as the most money you can have at point `x` without a passenger. Start from `best[x - 1]`. For every ride `[start, x, tip]` ending here, compare that with `best[start] + (x - start + tip)`. Group rides by endpoint so each ride is examined once.
+4. **Verify.** Every ride starts before it ends, so `best[start]` is already computed. It can include another ride that ends exactly at `start`, which is why touching rides are compatible.
 
-**Pattern.** Weighted interval DP.
+**Pattern.** Dynamic programming over road points.
 
 ### What to choose and what to skip
 
-**What this reduces to and when to commit.** Maximum total reward from compatible intervals. Commit to weighted scheduling once you can split the optimum by taking or skipping the last ride under consideration.
+**What this reduces to and when to commit.** Best earnings by the time you reach each point. With at most 100,000 points in this problem, use a `long[]` indexed by the road point and work left to right.
 
-**Where to save time.** Drop earliest-finish and highest-reward greedy rules after a small counterexample. Skip sorting by tip or indexing DP by every road point unless the constraints favor point-indexed DP. The ride-indexed state and end-time search already cover the choices.
+**Where to save time.** Use the endpoint as the bucket key and the start as the DP lookup. For the example, `best[4] = 5`. The ride from `4` to `8` adds `5`, so `best[8] = 10`, beating the alternative worth `9`.
 
-**How I’d explain it aloud.** “Rides have different rewards, so I can’t choose greedily by finish time. After sorting by end, I’ll compare skipping each ride with taking its reward plus the best compatible prefix. I can binary-search that prefix because its rides are sorted by end time.”
+**How I’d explain it aloud.** “At each point I’ll carry forward my best earnings or finish a ride. For a ride that ends here, I add its fare to the best amount I had at pickup. Every pickup is earlier on the road, so I already know that amount.”
 
-**Trade-off.** Ride-indexed weighted DP costs `O(r log r)` for `r` rides and avoids scanning unused road points. Point-indexed DP can run in `O(n+r)` with rides bucketed by endpoint, which makes sense when the road domain `n` is small or dense. Use `long` for total reward in either version. [Related weighted-job implementation](../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/WeightedIntervalScheduling.java). It uses explicit job profits and an `int` total, so use the taxi-specific link for fare calculation and `long` totals. Search for `MaximumProfitJobs`.
+**Trade-off.** Road-point DP fits the published bound. If coordinates grow very large and rides are sparse, use the ride-indexed DP in Version 2. It sorts by end and binary-searches the compatible prefix. Use `long` for total earnings in either version. The same sparse-interval idea applies to jobs with explicit profits. [Related weighted-job implementation](../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/WeightedIntervalScheduling.java)
 
-**Java entry point.** `maximumTaxiEarnings` in the Wells Fargo solution bank.
+### Version 1 — DP indexed by road point
 
-**Complexity.** `O(r log r)` time and `O(r)` auxiliary space for `r` rides.
+```java
+public static long maximumTaxiEarnings(int destination, int[][] rides) {
+    Map<Integer, List<int[]>> ridesByEnd = new HashMap<>();
+    for (int[] ride : rides) {
+        ridesByEnd.computeIfAbsent(ride[1], ignored -> new ArrayList<>()).add(ride);
+    }
 
-**Checks.** Compatibility is `end <= start`. Search only earlier rides. The destination parameter defines the input range, but this ride-indexed DP does not need to iterate over every road point.
+    long[] best = new long[destination + 1];
+    for (int point = 1; point <= destination; point++) {
+        best[point] = best[point - 1];
+        for (int[] ride : ridesByEnd.getOrDefault(point, List.of())) {
+            int start = ride[0];
+            long reward = (long) point - start + ride[2];
+            best[point] = Math.max(best[point], best[start] + reward);
+        }
+    }
+    return best[destination];
+}
+```
+
+**Version 1 complexity.** `O(n+r)` expected time with hash buckets and `O(n+r)` auxiliary space for `n` road points and `r` rides.
+
+### Version 2 — DP indexed by ride
+
+`best[i]` is the maximum earnings using the first `i` rides in end-time order. For ride `i`, either keep `best[i]` or take its fare plus the best prefix whose ends are `<= start`. Search only indices before `i`. The code sorts the input array in place.
+
+```java
+public static long maximumTaxiEarningsByRide(int[][] rides) {
+    Arrays.sort(rides, Comparator.comparingInt(ride -> ride[1]));
+    int[] end = new int[rides.length];
+    long[] best = new long[rides.length + 1];
+    for (int i = 0; i < rides.length; i++) {
+        end[i] = rides[i][1];
+        int compatibleCount = upperBound(end, i, rides[i][0]);
+        long earning = (long) rides[i][1] - rides[i][0] + rides[i][2];
+        best[i + 1] = Math.max(best[i], best[compatibleCount] + earning);
+    }
+    return best[rides.length];
+}
+
+private static int upperBound(int[] values, int length, int target) {
+    int left = 0;
+    int right = length;
+    while (left < right) {
+        int middle = left + (right - left) / 2;
+        if (values[middle] <= target) {
+            left = middle + 1;
+        } else {
+            right = middle;
+        }
+    }
+    return left;
+}
+```
+
+**Version 2 complexity.** `O(r log r)` time and `O(r)` auxiliary space. The DP and binary search depend on the number of rides.
+
+**Checks.** Take both touching rides in the example. Try two competing rides ending at the same point and a gap with no rides. Use `long` for a long chain of high-tip rides.
 
 ## 460. LFU Cache
 
-Hard · [LeetCode 460](https://leetcode.com/problems/lfu-cache/) · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/org/chijai/wellsfargo/WellsFargoHackerRankDsaSolutions.java)
+Hard · [LeetCode 460](https://leetcode.com/problems/lfu-cache/)
 
 **Problem.** Implement an LFU cache with `get` and `put`. A new key starts at frequency 1, and a hit or update increments frequency. On a full-cache insert, evict the least frequent key, breaking frequency ties by least recent use. Missing keys return `-1`. Aim for average constant-time operations.
 
@@ -670,8 +1075,324 @@ Hard · [LeetCode 460](https://leetcode.com/problems/lfu-cache/) · [WellsFargoH
 
 **Trade-off.** Scanning for the victim is easier to implement and can suffice for a tiny cache, but eviction is linear in capacity. A heap buys logarithmic reprioritization. Frequency buckets meet the average constant-time target because promotion always advances by one. Empty-bucket cleanup keeps metadata tied to capacity.
 
-**Java entry point.** `LFUCache` in the Wells Fargo solution bank.
+### Java solution
+
+```java
+public static final class LFUCache {
+    private final int capacity;
+    private final Map<Integer, Integer> values = new HashMap<>();
+    private final Map<Integer, Integer> frequencies = new HashMap<>();
+    private final Map<Integer, LinkedHashSet<Integer>> keysByFrequency = new HashMap<>();
+    private int minimumFrequency;
+
+    public LFUCache(int capacity) {
+        this.capacity = capacity;
+    }
+
+    public int get(int key) {
+        if (!values.containsKey(key)) {
+            return -1;
+        }
+        promote(key);
+        return values.get(key);
+    }
+
+    public void put(int key, int value) {
+        if (capacity == 0) {
+            return;
+        }
+        if (values.containsKey(key)) {
+            values.put(key, value);
+            promote(key);
+            return;
+        }
+        if (values.size() == capacity) {
+            LinkedHashSet<Integer> leastFrequent = keysByFrequency.get(minimumFrequency);
+            int evicted = leastFrequent.iterator().next();
+            leastFrequent.remove(evicted);
+            values.remove(evicted);
+            frequencies.remove(evicted);
+        }
+        values.put(key, value);
+        frequencies.put(key, 1);
+        keysByFrequency.computeIfAbsent(1, ignored -> new LinkedHashSet<>()).add(key);
+        minimumFrequency = 1;
+    }
+
+    private void promote(int key) {
+        int frequency = frequencies.get(key);
+        LinkedHashSet<Integer> oldBucket = keysByFrequency.get(frequency);
+        oldBucket.remove(key);
+        if (frequency == minimumFrequency && oldBucket.isEmpty()) {
+            minimumFrequency++;
+        }
+        int next = frequency + 1;
+        frequencies.put(key, next);
+        keysByFrequency.computeIfAbsent(next, ignored -> new LinkedHashSet<>()).add(key);
+    }
+}
+```
 
 **Complexity.** Average `O(1)` per operation, `O(capacity)` space with empty frequency buckets removed.
 
 **Checks.** Update counts as a use. Remove empty buckets on both promotion and eviction so metadata cannot grow with the number of operations.
+
+## Additional Java drills
+
+Use these seven drills for extra pattern practice. The Core 10 and Stretch 9 above are the 19 problems from the screenshot.
+
+### Find the Safest Path in a Grid
+
+Find the largest minimum distance from a thief along any path from the top-left to the bottom-right. Both versions start with a multi-source BFS that labels each cell with its distance from the nearest thief. Use the shared helper with either Java version below.
+
+#### Shared Java helper — distance from the nearest thief
+
+```java
+private static final int[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+private static int[][] nearestThiefDistances(List<List<Integer>> grid) {
+    int size = grid.size();
+    int[][] distance = new int[size][size];
+    for (int[] row : distance) {
+        Arrays.fill(row, -1);
+    }
+    Deque<int[]> queue = new ArrayDeque<>();
+    for (int row = 0; row < size; row++) {
+        for (int column = 0; column < size; column++) {
+            if (grid.get(row).get(column) == 1) {
+                distance[row][column] = 0;
+                queue.addLast(new int[]{row, column});
+            }
+        }
+    }
+    while (!queue.isEmpty()) {
+        int[] current = queue.removeFirst();
+        for (int[] direction : DIRECTIONS) {
+            int row = current[0] + direction[0];
+            int column = current[1] + direction[1];
+            if (row >= 0 && row < size && column >= 0 && column < size && distance[row][column] == -1) {
+                distance[row][column] = distance[current[0]][current[1]] + 1;
+                queue.addLast(new int[]{row, column});
+            }
+        }
+    }
+    return distance;
+}
+```
+
+#### Version 1 — Binary search and ordinary BFS
+
+For a candidate threshold, BFS can enter only cells at distance `>= threshold`. If BFS can reach the destination, every lower threshold is also feasible. Search for the largest feasible threshold. The endpoint distances give an upper bound.
+
+```java
+public static int maximumSafenessFactorByThreshold(List<List<Integer>> grid) {
+    int[][] distance = nearestThiefDistances(grid);
+    int last = grid.size() - 1;
+    int low = 0;
+    int high = Math.min(distance[0][0], distance[last][last]);
+
+    while (low < high) {
+        int threshold = low + (high - low + 1) / 2;
+        if (canReachAtSafeness(distance, threshold)) {
+            low = threshold;
+        } else {
+            high = threshold - 1;
+        }
+    }
+    return low;
+}
+
+private static boolean canReachAtSafeness(int[][] distance, int threshold) {
+    int size = distance.length;
+    if (distance[0][0] < threshold || distance[size - 1][size - 1] < threshold) {
+        return false;
+    }
+
+    boolean[][] visited = new boolean[size][size];
+    Deque<int[]> queue = new ArrayDeque<>();
+    visited[0][0] = true;
+    queue.addLast(new int[]{0, 0});
+    while (!queue.isEmpty()) {
+        int[] current = queue.removeFirst();
+        if (current[0] == size - 1 && current[1] == size - 1) {
+            return true;
+        }
+        for (int[] direction : DIRECTIONS) {
+            int row = current[0] + direction[0];
+            int column = current[1] + direction[1];
+            if (row >= 0 && row < size && column >= 0 && column < size
+                    && !visited[row][column] && distance[row][column] >= threshold) {
+                visited[row][column] = true;
+                queue.addLast(new int[]{row, column});
+            }
+        }
+    }
+    return false;
+}
+```
+
+**Version 1 complexity.** `O(n² log(n+1))` time and `O(n²)` auxiliary space for an `n × n` grid. Each feasibility check visits at most `n²` cells.
+
+#### Version 2 — Max-heap over path safeness
+
+Each cell records the best bottleneck seen so far. Extending a path to a neighbor changes its score to the minimum of the current score and that neighbor’s distance from a thief. Explore the highest score first. When the destination comes out of the heap with its best score, return it.
+
+```java
+public static int maximumSafenessFactor(List<List<Integer>> grid) {
+    int size = grid.size();
+    int[][] distance = nearestThiefDistances(grid);
+    int[][] best = new int[size][size];
+    for (int[] row : best) {
+        Arrays.fill(row, -1);
+    }
+    PriorityQueue<int[]> widestFirst = new PriorityQueue<>((left, right) -> Integer.compare(right[0], left[0]));
+    best[0][0] = distance[0][0];
+    widestFirst.offer(new int[]{best[0][0], 0, 0});
+    while (!widestFirst.isEmpty()) {
+        int[] current = widestFirst.poll();
+        int safeness = current[0];
+        int currentRow = current[1];
+        int currentColumn = current[2];
+        if (safeness != best[currentRow][currentColumn]) {
+            continue;
+        }
+        if (currentRow == size - 1 && currentColumn == size - 1) {
+            return safeness;
+        }
+        for (int[] direction : DIRECTIONS) {
+            int row = currentRow + direction[0];
+            int column = currentColumn + direction[1];
+            if (row < 0 || row >= size || column < 0 || column >= size) {
+                continue;
+            }
+            int candidate = Math.min(safeness, distance[row][column]);
+            if (candidate > best[row][column]) {
+                best[row][column] = candidate;
+                widestFirst.offer(new int[]{candidate, row, column});
+            }
+        }
+    }
+    return 0;
+}
+```
+
+**Version 2 complexity.** `O(n² log(n+1))` time and `O(n²)` auxiliary space. The grid has a constant number of edges per cell.
+
+**Checks for both.** A thief at either endpoint forces `0`. A one-cell grid containing a thief also returns `0`. Test a grid with two routes whose minimum distances differ.
+
+### Longest substring with a per-character limit
+
+Return the longest substring in which each character occurs at most `k` times. Maintain counts in a sliding window and shrink only while the newly added character exceeds the limit.
+
+```java
+public static String longestSubstringWithCharacterLimit(String s, int k) {
+    if (k <= 0 || s.isEmpty()) {
+        return "";
+    }
+    Map<Character, Integer> frequencies = new HashMap<>();
+    int left = 0;
+    int bestStart = 0;
+    int bestLength = 0;
+    for (int right = 0; right < s.length(); right++) {
+        char added = s.charAt(right);
+        frequencies.merge(added, 1, Integer::sum);
+        while (frequencies.get(added) > k) {
+            char removed = s.charAt(left++);
+            frequencies.compute(removed, (ignored, count) -> count == 1 ? null : count - 1);
+        }
+        int length = right - left + 1;
+        if (length > bestLength) {
+            bestLength = length;
+            bestStart = left;
+        }
+    }
+    return s.substring(bestStart, bestStart + bestLength);
+}
+```
+
+### LCM of permutation cycle lengths
+
+Find the least common multiple of all cycle lengths modulo `1_000_000_007`. The input is a permutation of `1..n`. Factor each length and keep the largest exponent of each prime before multiplying modulo the target.
+
+```java
+private static final long MOD = 1_000_000_007L;
+
+public static long permutationCycleLcmModulo(int[] permutation) {
+    boolean[] visited = new boolean[permutation.length];
+    Map<Integer, Integer> maximumPrimeExponent = new HashMap<>();
+    for (int start = 0; start < permutation.length; start++) {
+        if (visited[start]) {
+            continue;
+        }
+        int length = 0;
+        int current = start;
+        while (!visited[current]) {
+            visited[current] = true;
+            int next = permutation[current];
+            if (next < 1 || next > permutation.length) {
+                throw new IllegalArgumentException("permutation values must be in [1,n]");
+            }
+            current = next - 1;
+            length++;
+        }
+        factorIntoMaximumExponents(length, maximumPrimeExponent);
+    }
+    long answer = 1;
+    for (Map.Entry<Integer, Integer> factor : maximumPrimeExponent.entrySet()) {
+        answer = answer * modularPower(factor.getKey(), factor.getValue()) % MOD;
+    }
+    return answer;
+}
+
+private static void factorIntoMaximumExponents(int value, Map<Integer, Integer> maximumPrimeExponent) {
+    for (int prime = 2; prime * prime <= value; prime++) {
+        int exponent = 0;
+        while (value % prime == 0) {
+            value /= prime;
+            exponent++;
+        }
+        if (exponent > 0) {
+            maximumPrimeExponent.merge(prime, exponent, Math::max);
+        }
+    }
+    if (value > 1) {
+        maximumPrimeExponent.merge(value, 1, Math::max);
+    }
+}
+
+private static long modularPower(long base, int exponent) {
+    long answer = 1;
+    while (exponent > 0) {
+        if ((exponent & 1) == 1) {
+            answer = answer * base % MOD;
+        }
+        base = base * base % MOD;
+        exponent >>= 1;
+    }
+    return answer;
+}
+```
+
+### Binary search
+
+Find the index of a target in a sorted array, or return `-1`. Maintain inclusive bounds and exclude the midpoint on each mismatch.
+
+**Java entry point.** `BinarySearchOptimal.search`. [BinarySearch.java](../../src/main/java/org/chijai/day2/session1/BinarySearch.java)
+
+### Longest Common Prefix
+
+Find the prefix shared by every input string. The linked trie walks down a single-child path and stops at a word ending or branch. For a one-off query, shrinking a candidate prefix by scanning the input is a simpler alternative.
+
+**Java entry point.** `LongestCommonPrefix.longestCommonPrefix`. [TriePrefix.java](../../src/main/java/org/chijai/day10/session1/trie/TriePrefix.java)
+
+### Missing Number
+
+Given distinct values from `0..n` with one missing, XOR the expected and actual values so matching pairs cancel.
+
+**Java entry point.** `MissingNumber.missingNumber`. [MissingNumber.java](../../src/main/java/org/chijai/day10/session2/MissingNumber.java)
+
+### Maximum Subarray
+
+On a nonempty array, track the best sum ending at this index and the best sum seen so far. Initialize from the first value so all-negative input works.
+
+**Java entry point.** `Optimal.maxSubArray`. [KadaneMaxSubArray.java](../../src/main/java/org/chijai/day9/dp/session1/KadaneMaxSubArray.java)
