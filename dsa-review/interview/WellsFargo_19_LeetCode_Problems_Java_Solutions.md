@@ -1,10 +1,12 @@
 # Wells Fargo — 19 LeetCode Problems with Java Solutions
 
+> Reference archive. Use the [Wells Fargo L1 index](WellsFargo_L1_Index.md) for the current study order.
+
 All 19 problems from the supplied screenshot, with the statement, example, derivation, trade-offs, Java solution or source link, complexity and checks together. The screenshot is a practice list. [Live LeetCode company page](https://leetcode.com/company/wells-fargo/?favoriteSlug=wells-fargo-all&from=discuss_company_card).
 
 Start with the Core 10, then use the Stretch 9 for extra pattern coverage. For a cold attempt, read the problem and example before revealing the Java. The [eight-hour HackerRank guide](WellsFargo_HackerRank_8_Hour_Must_Cover.md) gives the overall schedule.
 
-Where the repository already has a dedicated implementation, open the Java link beside the problem and search for the named entry point. The other solutions are inline. For judge submissions, use the supplied class, method name and node type, and add the needed `java.util` imports. The [runnable Java bank](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) includes a smoke runner for its examples.
+Where the repository already has a dedicated implementation, open the Java link beside the problem and search for the named entry point. The other solutions are inline. For judge submissions, use the supplied class, method name and node type, and add the needed `java.util` imports. The [runnable Java bank](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) includes a smoke runner for its examples.
 
 ## How to find a solution under interview pressure
 

@@ -1,4 +1,4 @@
--- Work in a scratch copy. Inputs are available in ../sql/schema.sql and ../sql/fixtures.sql.
+-- Work in a scratch copy. Load ../schema.sql and ../fixtures.sql first.
 -- SQLite: products(id,name,brand), price_history(id,product_id,price_cents,changed_at).
 -- ISO YYYY-MM-DD dates, nullable cents; ties on date use ascending/descending id as appropriate.
 

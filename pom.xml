@@ -62,16 +62,20 @@
                                 <include>org/chijai/day1/Arrays/session4/Intervals/TeamFormation.java</include>
                                 <include>org/chijai/design/lld/MessageDelivery.java</include>
                                 <include>org/chijai/design/lld/TopRatedFoodOutlets.java</include>
+                                <include>org/chijai/trading/ExposureReservationLedger.java</include>
+                                <include>org/chijai/java/ConcurrencyDrills.java</include>
                                 <include>org/chijai/patterns/PatternChapter.java</include>
                                 <include>org/chijai/patterns/binarysearch/BinarySearchPatternLab.java</include>
                                 <include>org/chijai/day9/dp/session2/PartitionEqualSubsetSum.java</include>
                             </includes>
                             <testIncludes>
-                                <testInclude>org/chijai/wellsfargo/mastery/**/*.java</testInclude>
+                                <testInclude>org/chijai/practice/MockExamTest.java</testInclude>
                                 <testInclude>**/SubsetCapacityTest.java</testInclude>
                                 <testInclude>**/TeamFormationTest.java</testInclude>
                                 <testInclude>**/MessageDeliveryTest.java</testInclude>
                                 <testInclude>**/TopRatedFoodOutletsTest.java</testInclude>
+                                <testInclude>**/ExposureReservationLedgerTest.java</testInclude>
+                                <testInclude>**/ConcurrencyDrillsTest.java</testInclude>
                             </testIncludes>
                         </configuration>
                     </plugin>

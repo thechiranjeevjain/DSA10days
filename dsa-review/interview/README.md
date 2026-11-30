@@ -16,7 +16,8 @@ Source of truth remains `src/main/java/org/chijai`. These files link back to the
 | 2 days | `04_TWO_DAY_AND_SEVEN_DAY_PLANS.md` | Cover top 60 with implementation drills. |
 | 1 week | `04_TWO_DAY_AND_SEVEN_DAY_PLANS.md` | Cover the full Priority A/B path. |
 | 1 hour before an interview | `14_ONE_HOUR_BEFORE_INTERVIEW_MASTER_TABLE.md` | Start at rank 1; scan pattern evidence, decision logic, code guard, dry run, and complexity. |
-| Wells Fargo post-assessment mastery | [Wells Fargo practice index](wells-fargo-mastery/README.md) | Six reconstructed prompts, Java and SQL labs, and timed mock exams. |
+| Wells Fargo electronic-trading L1 | [Wells Fargo L1 study index](WellsFargo_L1_Index.md) | Ranked live coding, résumé defense, Java/JVM, trading LLD and HLD. |
+| Mixed Java, REST and SQL practice | [Shared assessment labs](../solutions/assessment-labs/README.md) | Six original prompts, worked variations, test commands and timed mock exams. |
 | Need one master list | `01_ZERO_TO_HERO_RANKED_TABLE.md` | Ranked all-problem table with Java and LeetCode links. |
 | Need horizontal pattern discrimination | `../horizontal/README.md` | Winner pattern, near-misses, minimal mutations, and CROSSDRILL. |
 | Need complete LeetCode book index | `07_LEETCODE_SOLVED_INDEX.md` | Recursive source scan of LeetCode URLs and explicit LC problem numbers in Java files. |

@@ -1,4 +1,4 @@
-# Wells Fargo technical interview mastery
+# Mixed assessment practice labs
 
 Start with **Lab A**. Close the walkthrough, derive pick-or-skip from the two prompts, and write the small brute-force oracle before optimizing. For an interview tomorrow, use the [emergency sequence](#emergency-sequence).
 
@@ -12,7 +12,7 @@ The six prompts are reconstructed from the 90-minute assessment handoff. They ar
 | 2 · Sorted insertion boundaries | [B · Team Formation 3](#lab-b-team-formation) | [Java](../../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/TeamFormation.java) · [Boundary helper](../../../src/main/java/org/chijai/patterns/binarysearch/BinarySearchPatternLab.java) · [Tests](../../../src/test/java/org/chijai/day1/Arrays/session4/Intervals/TeamFormationTest.java) | Correctly separate leader overlap, common presence and transitively connected components. |
 | 3 · Map and deque | [C · Message Delivery System](#lab-c-message-delivery) | [Java](../../../src/main/java/org/chijai/design/lld/MessageDelivery.java) · [Tests](../../../src/test/java/org/chijai/design/lld/MessageDeliveryTest.java) | Inclusive cooldown, no timestamp update on rejection, bounded expiry and one atomicity defense. |
 | 4 · HTTP and structured reads | [D · Top Rated Food Outlets](#lab-d-rest-outlets) | [Java](../../../src/main/java/org/chijai/design/lld/TopRatedFoodOutlets.java) · [Tests](../../../src/test/java/org/chijai/design/lld/TopRatedFoodOutletsTest.java) · [Page 1](../../../src/test/resources/mastery/outlets/page-1.json) · [Page 2](../../../src/test/resources/mastery/outlets/page-2.json) · [Page 3](../../../src/test/resources/mastery/outlets/page-3.json) | Parse unknown page count, preserve all ties and surface a page failure. |
-| 5 · Joins and grouping | [E · Detecting Unusual Product Price Changes](#lab-e-sql-price-changes) | [Queries](sql/queries.sql) · [Schema](sql/schema.sql) · [Data](sql/fixtures.sql) · [Mutations](sql/variations.sql) · [MySQL](sql/mysql-window.sql) · [Verifier](sql/verify.py) | Identify latest by date, compute history average before filtering, defend tie and rounding policies. |
+| 5 · Joins and grouping | [E · Detecting Unusual Product Price Changes](#lab-e-sql-price-changes) | [Queries](../../../sql/price-history/queries.sql) · [Schema](../../../sql/price-history/schema.sql) · [Data](../../../sql/price-history/fixtures.sql) · [Mutations](../../../sql/price-history/variations.sql) · [MySQL](../../../sql/price-history/mysql-window.sql) · [Verifier](../../../sql/price-history/verify.py) | Identify latest by date, compute history average before filtering, defend tie and rounding policies. |
 
 [Study sequences](#study-sequences) · [Run tests](#run-the-labs) · [Question bank](#interview-question-bank) · [Coding drills](#coding-exercises) · [Timed mocks](#timed-mocks) · [Implementation report](#implementation-report)
 
@@ -24,10 +24,10 @@ Run from the DSA10days repository root. Maven uses Java 17 here. The assessment 
 mvn -B -Passessment-mastery test
 mvn -B -Passessment-mastery '-Dtest=TeamFormationTest' test
 mvn -B -Passessment-mastery '-Dmastery.perf=true' test
-py -3 dsa-review/interview/wells-fargo-mastery/sql/verify.py --explain
+py -3 sql/price-history/verify.py --explain
 ```
 
-On macOS/Linux use `python3` instead of `py -3`. Use `mvn -o` after dependencies are locally cached. Java tests use fixture pages and a JDK loopback server. The SQL verifier creates in-memory databases and prints expected currency with two decimal digits while retaining numeric comparison in the queries. For the timed exams, copy the [Java starter](mocks/MockStarter.java) and [SQL starter](mocks/starter.sql) to scratch space. Afterward run [the Java mock checks](../../../src/test/java/org/chijai/wellsfargo/mastery/MockExamTest.java) through Maven and the SQL harness.
+On macOS/Linux use `python3` instead of `py -3`. Use `mvn -o` after dependencies are locally cached. Java tests use fixture pages and a JDK loopback server. The SQL verifier creates in-memory databases and prints expected currency with two decimal digits while retaining numeric comparison in the queries. For the timed exams, copy the [Java starter](mocks/MockStarter.java) and [SQL starter](../../../sql/price-history/mocks/starter.sql) to scratch space. Afterward run [the Java mock checks](../../../src/test/java/org/chijai/practice/MockExamTest.java) through Maven and the SQL harness.
 
 ## Study sequences
 
@@ -146,21 +146,21 @@ The topic links below are transfer exercises. Use the named local example when p
 | [933 · Number of Recent Calls](https://leetcode.com/problems/number-of-recent-calls/) | — | Enqueue every ping and remove timestamps strictly outside the range. |
 | [981 · Time Based Key-Value Store](https://leetcode.com/problems/time-based-key-value-store/) | [Java](../../../src/main/java/org/chijai/day2/session3/TimeBasedKeyValueStore.java) | Find last write at or before a timestamp, separately per key. |
 | [146 · LRU Cache](https://leetcode.com/problems/lru-cache/) | [Java](../../../src/main/java/org/chijai/day4/LinkedList/session3/LruCache.java) | Hash map and list keep recency updates constant time. |
-| [460 · LFU Cache](https://leetcode.com/problems/lfu-cache/) | [Java](../../../src/main/java/WellsFargoHackerRankDsaSolutions.java) | Track frequency groups and recency within a group. |
+| [460 · LFU Cache](https://leetcode.com/problems/lfu-cache/) | [Java](../../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) | Track frequency groups and recency within a group. |
 
 ### SQL
 
 | Practice | Local source | Transfer cue |
 | --- | --- | --- |
-| [176 · Second Highest Salary](https://leetcode.com/problems/second-highest-salary/) | [Related SQL](sql/variations.sql) | Return one row even when the second distinct value is absent. |
-| [177 · Nth Highest Salary](https://leetcode.com/problems/nth-highest-salary/) | [Related SQL](sql/variations.sql) | Parameterize ordinal and define duplicate and absent result policy. |
-| [178 · Rank Scores](https://leetcode.com/problems/rank-scores/) | [Related SQL](sql/variations.sql) | Assign uninterrupted ranks to equal scores with DENSE_RANK. |
-| [180 · Consecutive Numbers](https://leetcode.com/problems/consecutive-numbers/) | [Related SQL](sql/variations.sql) | Determine whether consecutiveness requires contiguous IDs or neighboring rows. |
-| [184 · Department Highest Salary](https://leetcode.com/problems/department-highest-salary/) | [Related SQL](sql/variations.sql) | Return all top salaries within each department. |
-| [185 · Department Top Three Salaries](https://leetcode.com/problems/department-top-three-salaries/) | [Related SQL](sql/variations.sql) | Choose top three distinct salary levels and retain peers. |
-| [197 · Rising Temperature](https://leetcode.com/problems/rising-temperature/) | [Related SQL](sql/variations.sql) | Join exactly the previous calendar date, not merely the preceding row. |
-| [1321 · Restaurant Growth](https://leetcode.com/problems/restaurant-growth/) | [Related SQL](sql/variations.sql) | Aggregate to one row per day before a seven-day window. |
-| [1164 · Product Price at a Given Date](https://leetcode.com/problems/product-price-at-a-given-date/) | [Related SQL](sql/variations.sql) | Find latest price as of a date and define fallback for products without a prior price. |
+| [176 · Second Highest Salary](https://leetcode.com/problems/second-highest-salary/) | [Related SQL](../../../sql/price-history/variations.sql) | Return one row even when the second distinct value is absent. |
+| [177 · Nth Highest Salary](https://leetcode.com/problems/nth-highest-salary/) | [Related SQL](../../../sql/price-history/variations.sql) | Parameterize ordinal and define duplicate and absent result policy. |
+| [178 · Rank Scores](https://leetcode.com/problems/rank-scores/) | [Related SQL](../../../sql/price-history/variations.sql) | Assign uninterrupted ranks to equal scores with DENSE_RANK. |
+| [180 · Consecutive Numbers](https://leetcode.com/problems/consecutive-numbers/) | [Related SQL](../../../sql/price-history/variations.sql) | Determine whether consecutiveness requires contiguous IDs or neighboring rows. |
+| [184 · Department Highest Salary](https://leetcode.com/problems/department-highest-salary/) | [Related SQL](../../../sql/price-history/variations.sql) | Return all top salaries within each department. |
+| [185 · Department Top Three Salaries](https://leetcode.com/problems/department-top-three-salaries/) | [Related SQL](../../../sql/price-history/variations.sql) | Choose top three distinct salary levels and retain peers. |
+| [197 · Rising Temperature](https://leetcode.com/problems/rising-temperature/) | [Related SQL](../../../sql/price-history/variations.sql) | Join exactly the previous calendar date, not merely the preceding row. |
+| [1321 · Restaurant Growth](https://leetcode.com/problems/restaurant-growth/) | [Related SQL](../../../sql/price-history/variations.sql) | Aggregate to one row per day before a seven-day window. |
+| [1164 · Product Price at a Given Date](https://leetcode.com/problems/product-price-at-a-given-date/) | [Related SQL](../../../sql/price-history/variations.sql) | Find latest price as of a date and define fallback for products without a prior price. |
 
 ### Backend references
 
@@ -389,7 +389,7 @@ Deeper track. Implement [D1–D8](#d--paginated-reads-exercises). With a bounded
 
 ## Lab E. SQL price changes
 
-[Schema](sql/schema.sql) · [Fixtures](sql/fixtures.sql) · [Five runnable query forms](sql/queries.sql) · [MySQL window form](sql/mysql-window.sql) · [Mutations](sql/variations.sql) · [Oracle and assertions](sql/verify.py)
+[Schema](../../../sql/price-history/schema.sql) · [Fixtures](../../../sql/price-history/fixtures.sql) · [Five runnable query forms](../../../sql/price-history/queries.sql) · [MySQL window form](../../../sql/price-history/mysql-window.sql) · [Mutations](../../../sql/price-history/variations.sql) · [Oracle and assertions](../../../sql/price-history/verify.py)
 
 ### Contract
 
@@ -419,7 +419,7 @@ Plans depend on engine and cardinality. Composite index (product_id, changed_at 
 
 ### Test and transfer
 
-Run [the verifier](sql/verify.py). It checks all forms against fixtures (exact threshold, half-cent, nulls, duplicate latest dates, out-of-order IDs, no history and tied sort keys), then 120 independent random datasets with fixed seed. The callable variations cover previous/next, median, calendar windows, three transitions, per-brand rank, no recent data, latest three and monthly analytics. [Practice prompts](#e--analytics-and-operational-constraints-exercises)
+Run [the verifier](../../../sql/price-history/verify.py). It checks all forms against fixtures (exact threshold, half-cent, nulls, duplicate latest dates, out-of-order IDs, no history and tied sort keys), then 120 independent random datasets with fixed seed. The callable variations cover previous/next, median, calendar windows, three transitions, per-brand rank, no recent data, latest three and monthly analytics. [Practice prompts](#e--analytics-and-operational-constraints-exercises)
 
 Minimum exit gate. Write self-join, aggregate-join and window forms independently. Prove 0.01/0.04, explain null and latest ties, then run the oracle against a modified case. Solve one follow-up that moves the comparison from lifetime average to a temporal window or predecessor.
 
@@ -720,7 +720,7 @@ Given index on product/date/id, compare SELECT for one product to all-product al
 
 ### Mock 1
 
-90 minutes. Work from a blank editor or [Java stubs](mocks/MockStarter.java) and [SQL stubs](mocks/starter.sql). Java tasks 1–4 get 55 minutes total, API 15, SQL 15, review 5. Inputs are synthetic. Stop before opening [the answer key](#mock-answer-keys).
+90 minutes. Work from a blank editor or [Java stubs](mocks/MockStarter.java) and [SQL stubs](../../../sql/price-history/mocks/starter.sql). Java tasks 1–4 get 55 minutes total, API 15, SQL 15, review 5. Inputs are synthetic. Stop before opening [the answer key](#mock-answer-keys).
 
 1. **Capacity audit (13 min).** A shipment picks each carton at most once. Given 1–42 positive carton weights and capacity up to 10⁹, report whether exact capacity can be used. [6,4,8], C=10 → true; [3,3], C=5 → false. Implement `exactFill`. Adversary may use 42 identical large weights and no exact fit.
 2. **Reach by employee (14 min).** For each employee in original order return the number of closed intervals overlapping theirs, including self. n≤200,000; full int endpoints, start≤end. [1,3,4]/[10,3,5] → [3,2,2]. Implement `connections`. Input lists can be linked lists.
@@ -731,18 +731,18 @@ Given index on product/date/id, compare SELECT for one product to all-product al
 
 ### Mock 2
 
-90 minutes. Java 55, API 15, SQL 15, review 5. Use [Java stubs](mocks/MockStarter.java) or a blank editor and [SQL stubs](mocks/starter.sql). [Answer key](#mock-answer-keys) stays closed until review.
+90 minutes. Java 55, API 15, SQL 15, review 5. Use [Java stubs](mocks/MockStarter.java) or a blank editor and [SQL stubs](../../../sql/price-history/mocks/starter.sql). [Answer key](#mock-answer-keys) stays closed until review.
 
 1. **Signed corrections (15 min).** Select any subset of at most 42 signed ints, each index once, including empty. Return the absolute distance of the closest sum to signed int target. [−8,6,4], target 5 → 1. Implement `closestCorrection`; avoid overflow.
 2. **Indirect availability (12 min).** Closed shifts connect transitively when each consecutive pair intersects. Return size of the largest component. n≤200,000, full int bounds. [1,2,3,7]/[2,3,4,8] → 3. Implement `largestConnectedShift`. Compare your answer with common-time presence.
 3. **Fixed shipment count (15 min).** Given up to 42 signed values, one use per index, choose exactly k. Return best sum not exceeding signed capacity or empty OptionalLong if impossible. [−2,4,9], k=2,C=6 → 2; [2], k=1,C=1 → empty. Implement `fixedCountLoad`.
 4. **Live key expiry (13 min).** Process chronological partner callbacks. Deliver only if no accepted timestamp for the identical key has age ≤W. Retain keys with live timestamps only. [1,3,4,9] and [q,q,q,r], W=2 → [true,false,true,true]. Implement `boundedDelivery`; nonnegative W, n≤100,000.
 5. **Ratings cutoff.** The same one-based JSON feed as Mock 1 adds records on each page. Given K>0, return all names at or above the Kth highest rating in encounter order (all if fewer than K). Example `[a:4.0,b:4.9]` then `[c:4.0,d:3.9]`, K=2 → [a,b,c]. Implement `bestIncludingTies`. Discuss input retention and pagination stability.
-6. **Recovering brands.** Use the price tables from [SQL stubs](mocks/starter.sql), ignoring null prices. For each product score the sum of positive differences from the previous priced observation (date/id order). Include only positive scores. Return the products from the top two distinct score levels per brand, with ties. Sort by brand asc, score desc, ID asc. For one brand, scores 60,40,40,20 → first three products. Write query `mock2`.
+6. **Recovering brands.** Use the price tables from [SQL stubs](../../../sql/price-history/mocks/starter.sql), ignoring null prices. For each product score the sum of positive differences from the previous priced observation (date/id order). Include only positive scores. Return the products from the top two distinct score levels per brand, with ties. Sort by brand asc, score desc, ID asc. For one brand, scores 60,40,40,20 → first three products. Write query `mock2`.
 
 ### Mock 3
 
-90 minutes. Java 55, API 15, SQL 15, review 5. Use [Java stubs](mocks/MockStarter.java) and [SQL stubs](mocks/starter.sql). Open [the keys](#mock-answer-keys) only after time runs out.
+90 minutes. Java 55, API 15, SQL 15, review 5. Use [Java stubs](mocks/MockStarter.java) and [SQL stubs](../../../sql/price-history/mocks/starter.sql). Open [the keys](#mock-answer-keys) only after time runs out.
 
 1. **Manifest selection (17 min).** With 1–42 positive ints and C≤10⁹, return increasing original indices of any subset with maximum feasible total. State a repeatable tie rule. [7,3,8,5], C=12 → [0,3]. Implement `loadManifest`. If none fit, return an empty list.
 2. **Count eligible batches (13 min).** For n≤42 signed ints count index subsets, including empty if it qualifies, with sum at most signed target. [−1,2,2], target 1 → 4. Implement `countEligible` using a long count. Duplicate values are distinct items.
@@ -1356,7 +1356,7 @@ One product can seek to a bounded run and obtain latest from the index. Global h
 <details>
 <summary>Open after your independent attempt</summary>
 
-[Mock 1](#mock-1) · [Mock 2](#mock-2) · [Mock 3](#mock-3) · [Java assertions](../../../src/test/java/org/chijai/wellsfargo/mastery/MockExamTest.java) · [Runnable SQL answers](mocks/answers.sql)
+[Mock 1](#mock-1) · [Mock 2](#mock-2) · [Mock 3](#mock-3) · [Java assertions](../../../src/test/java/org/chijai/practice/MockExamTest.java) · [Runnable SQL answers](../../../sql/price-history/mocks/answers.sql)
 
 Use 15 points per DSA task, 20 each for API and SQL, 100 total. For each DSA task award 4 for contract/derivation, 6 for a working result, 3 for adversarial test and 2 for time/space. For each backend task award 5 for contract and correct stages, 9 for correctness, 4 for edges/failure and 2 for cost. Mark time and hints separately. A correct guess without a valid explanation loses reasoning points.
 
@@ -1393,7 +1393,7 @@ Use 15 points per DSA task, 20 each for API and SQL, 100 total. For each DSA tas
 - B gets closed peak 2 and closed team 3; excluding the empty interval and touching endpoint yields half-open peak 1 and team 1. See [Lab B](#lab-b-team-formation).
 - C expiry boundary, set and queue invariant are in [Lab C](#lab-c-message-delivery). Check scoped tuple equality and timestamp ordering.
 - D use [Lab D](#lab-d-rest-outlets), filter before applying the best/tie accumulator, throw on failed page and test an empty result.
-- E compute prior from the unfiltered price sequence before filtering the latest result. The example latest 4 has previous 1. See [Mock 1 SQL solution](mocks/answers.sql).
+- E compute prior from the unfiltered price sequence before filtering the latest result. The example latest 4 has previous 1. See [Mock 1 SQL solution](../../../sql/price-history/mocks/answers.sql).
 
 </details>
 
@@ -1407,19 +1407,21 @@ Use 15 points per DSA task, 20 each for API and SQL, 100 total. For each DSA tas
 | Subset selection | [SubsetCapacity.java](../../../src/main/java/org/chijai/day9/dp/session2/SubsetCapacity.java) has both wrappers and six strategies (brute, memo, dense, sparse, bitset, and MITM with two ways to pair). [SubsetVariations.java](../../../src/main/java/org/chijai/day9/dp/session2/SubsetVariations.java) has the priority mutations and calls the existing [PartitionEqualSubsetSum.java](../../../src/main/java/org/chijai/day9/dp/session2/PartitionEqualSubsetSum.java) for its small-capacity equal-partition contract. |
 | Interval lab | [TeamFormation.java](../../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/TeamFormation.java) is beside the existing sort/heap/greedy implementations. It calls the existing [lower bound](../../../src/main/java/org/chijai/patterns/binarysearch/BinarySearchPatternLab.java). |
 | Backend labs | [MessageDelivery.java](../../../src/main/java/org/chijai/design/lld/MessageDelivery.java) and [TopRatedFoodOutlets.java](../../../src/main/java/org/chijai/design/lld/TopRatedFoodOutlets.java) sit beside LoggerRateLimiterV4 and ApiIntegrationExample. Those examples informed the queue expiry and transport seam. Each original has its own boundary behavior. |
-| Tests and fixtures | [Subset](../../../src/test/java/org/chijai/day9/dp/session2/SubsetCapacityTest.java), [intervals](../../../src/test/java/org/chijai/day1/Arrays/session4/Intervals/TeamFormationTest.java), [delivery](../../../src/test/java/org/chijai/design/lld/MessageDeliveryTest.java), [REST](../../../src/test/java/org/chijai/design/lld/TopRatedFoodOutletsTest.java), [mocks](../../../src/test/java/org/chijai/wellsfargo/mastery/MockExamTest.java), and [fixture pages](../../../src/test/resources/mastery/outlets/). |
-| SQL lab | [Schema](sql/schema.sql), [sample and adversarial inserts](sql/fixtures.sql), [five queries](sql/queries.sql), [eight variations](sql/variations.sql), [MySQL reference](sql/mysql-window.sql), [Python verifier](sql/verify.py). SQLite ships with the local Python installation. |
-| Starter artifacts | [Java](mocks/MockStarter.java), [SQL](mocks/starter.sql) and separate [runnable SQL answers](mocks/answers.sql). |
-| Integration | [Maven](../../../pom.xml) adds Gson 2.10.1 for response parsing and a scoped compiler/test profile. The [interview cockpit](../README.md) links here. Existing notes, unrelated code and pending edits were preserved. |
+| Tests and fixtures | [Subset](../../../src/test/java/org/chijai/day9/dp/session2/SubsetCapacityTest.java), [intervals](../../../src/test/java/org/chijai/day1/Arrays/session4/Intervals/TeamFormationTest.java), [delivery](../../../src/test/java/org/chijai/design/lld/MessageDeliveryTest.java), [REST](../../../src/test/java/org/chijai/design/lld/TopRatedFoodOutletsTest.java), [mocks](../../../src/test/java/org/chijai/practice/MockExamTest.java), and [fixture pages](../../../src/test/resources/mastery/outlets/). |
+| SQL lab | [Schema](../../../sql/price-history/schema.sql), [sample and adversarial inserts](../../../sql/price-history/fixtures.sql), [five queries](../../../sql/price-history/queries.sql), [eight variations](../../../sql/price-history/variations.sql), [MySQL reference](../../../sql/price-history/mysql-window.sql), [Python verifier](../../../sql/price-history/verify.py). SQLite ships with the local Python installation. |
+| Starter artifacts | [Java](mocks/MockStarter.java), [SQL](../../../sql/price-history/mocks/starter.sql) and separate [runnable SQL answers](../../../sql/price-history/mocks/answers.sql). |
+| Integration | [Maven](../../../pom.xml) adds Gson 2.10.1 for response parsing and a scoped compiler/test profile. The [interview cockpit](../../interview/README.md) points to study routes that reuse these labs. Existing notes, unrelated code and pending edits were preserved. |
 
-### Verified commands
+### Original lab verification
+
+These are the original suite results before the later trading-ledger extension. The paths below use the current shared layout.
 
 | Command from repository root | Observed result |
 | --- | --- |
 | `mvn -B -o -Passessment-mastery test` | 22 passed, 3 opt-in size tests skipped, zero failures or errors. JDK 17 and Java release 17. |
 | `mvn -B -o -Passessment-mastery '-Dmastery.perf=true' clean test` | 25 passed, no skips, failures or errors. One run measured 440.6 ms for two 42-item subset cases, 138.3 ms for 200,000 intervals and 44.9 ms for 100,000 deliveries. Fixture smoke measurements are machine-specific. |
-| `py -3 dsa-review/interview/wells-fargo-mastery/sql/verify.py --explain` | SQLite 3.50.4 passed 5 equivalent forms, 8 variants and 3 mock queries. Five forms agreed with the Decimal oracle over 120 datasets (seed 51872). Query plans printed successfully. |
-| `javac --release 17 -d <temp-dir> dsa-review/interview/wells-fargo-mastery/mocks/MockStarter.java` | Starter compiled independently. |
+| `py -3 sql/price-history/verify.py --explain` | SQLite 3.50.4 passed 5 equivalent forms, 8 variants and 3 mock queries. Five forms agreed with the Decimal oracle over 120 datasets (seed 51872). Query plans printed successfully. |
+| `javac --release 17 -d <temp-dir> dsa-review/solutions/assessment-labs/mocks/MockStarter.java` | Starter compiled independently. |
 | `mvn -B test` before edits | Exit 1 during compile. Existing duplicate PTR classes (including Side, Result, Account and Order) and an unrelated CashAllocationMarginBreach type error block the full build. The optional profile isolates the new labs. |
 
 The Java differential checks cover 700 capacity and reconstruction cases, 250 signed/count/cardinality cases, 650 interval sets, 300 boundary arrays over 23 targets each, 800 delivery histories and 180 paginated catalogs. Seeds and the input are part of assertion diagnostics. The REST loopback case also exercises UTF-8 query encoding, actual request order, a 503 failure and stable tie output.

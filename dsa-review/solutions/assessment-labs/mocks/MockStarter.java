@@ -1,7 +1,7 @@
 import java.util.List;
 import java.util.OptionalLong;
 
-/** Copy this file to a scratch folder for the timed mocks. No answer code is referenced. */
+/** Copy this file to a scratch folder for a timed Java practice session. */
 final class MockStarter {
     interface PageSource {
         String fetch(String city, int page);

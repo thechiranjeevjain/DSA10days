@@ -1,5 +1,7 @@
 # Wells Fargo AVP Electronic Trading — HackerRank and Interview Experience Deep Dive
 
+> Reference archive. Use the [Wells Fargo L1 index](WellsFargo_L1_Index.md) for the current study order.
+
 > **Prepared:** 23 November 2026  
 > **Purpose:** one ordered, self-contained preparation book for the invited Wells Fargo 90-minute HackerRank and the likely technical/managerial rounds that follow.  
 > **Role target:** AVP / Senior Specialty Software Engineer — Java, electronic trading, low-latency systems.  
@@ -964,7 +966,7 @@ Closed permits calls; repeated qualifying failures open it; after a cooldown, ha
 
 The screenshot showed a 19-problem company-tag snapshot on 23 November 2026. Tags can change and do not prove that an item is in this assessment. The additional four reported-style questions came from supplied promotional text and are deliberately classified as **practice, not verified prediction**.
 
-Recreate each solution before opening its Java reference. The screenshot table links dedicated DSA10days implementations where available. The [existing Wells Fargo Java bank](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) covers the remaining screenshot entries and extra practice.
+Recreate each solution before opening its Java reference. The screenshot table links dedicated DSA10days implementations where available. The [existing Wells Fargo Java bank](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) covers the remaining screenshot entries and extra practice.
 
 ## 7.1 All 19 screenshot problems — answer, invariant, complexity, Java
 
@@ -974,24 +976,24 @@ Live company page: [Wells Fargo tagged problems on LeetCode](https://leetcode.co
 
 | Problem | Solution you must articulate | Complexity / Java |
 |---|---|---|
-| [2904. Shortest and Lexicographically Smallest Beautiful String](https://leetcode.com/problems/shortest-and-lexicographically-smallest-beautiful-string/) | For every left boundary, extend until exactly `k` ones; compare first by length and then lexicographically. Breaking at the first valid right is safe for that left. | `O(n²)`, `O(n)` peak extra for copied strings · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
-| [796. Rotate String](https://leetcode.com/problems/rotate-string/) | A rotation exists iff lengths match and `goal` occurs in `s + s`. Length equality prevents accepting an unrelated substring. | `O(n)` extra for doubling, search implementation dependent · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
-| [1768. Merge Strings Alternately](https://leetcode.com/problems/merge-strings-alternately/) | Walk one shared index, append from each string when in range, so the longer remainder is naturally appended. | `O(n+m)`, output space · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
+| [2904. Shortest and Lexicographically Smallest Beautiful String](https://leetcode.com/problems/shortest-and-lexicographically-smallest-beautiful-string/) | For every left boundary, extend until exactly `k` ones; compare first by length and then lexicographically. Breaking at the first valid right is safe for that left. | `O(n²)`, `O(n)` peak extra for copied strings · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
+| [796. Rotate String](https://leetcode.com/problems/rotate-string/) | A rotation exists iff lengths match and `goal` occurs in `s + s`. Length equality prevents accepting an unrelated substring. | `O(n)` extra for doubling, search implementation dependent · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
+| [1768. Merge Strings Alternately](https://leetcode.com/problems/merge-strings-alternately/) | Walk one shared index, append from each string when in range, so the longer remainder is naturally appended. | `O(n+m)`, output space · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
 | [703. Kth Largest in a Stream](https://leetcode.com/problems/kth-largest-element-in-a-stream/) | Keep a min-heap containing only the largest `k` observed values; its root is the kth largest. | `add O(log k)`, `O(k)` · [KthLargestInStream.java](../../src/main/java/org/chijai/day7/session1/heap/KthLargestInStream.java#L331) |
-| [2696. Minimum Length After Removing Substrings](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/) | Use a stack; when the top plus current character is `AB` or `CD`, pop instead of push. **The actual LeetCode pair is `AB` or `CD`, not `AB` or `BB`.** | `O(n)`, `O(n)` · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
+| [2696. Minimum Length After Removing Substrings](https://leetcode.com/problems/minimum-string-length-after-removing-substrings/) | Use a stack; when the top plus current character is `AB` or `CD`, pop instead of push. **The actual LeetCode pair is `AB` or `CD`, not `AB` or `BB`.** | `O(n)`, `O(n)` · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
 | [200. Number of Islands](https://leetcode.com/problems/number-of-islands/) | On each unvisited land cell, increment the answer and flood-fill its complete component. Mark the visited matrix when enqueuing so a cell is never queued twice. | `O(RC)`, `O(RC)` worst case · [Islands.java](../../src/main/java/org/chijai/day8/graph/session1/Islands.java#L830) |
-| [2062. Count Vowel Substrings](https://leetcode.com/problems/count-vowel-substrings-of-a-string/) | Reset at consonants. Count vowel-only windows with exactly five distinct vowels as `atMost(5) - atMost(4)`. | `O(n)`, `O(1)` alphabet · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
-| [460. LFU Cache](https://leetcode.com/problems/lfu-cache/) | Maintain key→value, key→frequency, frequency→LRU-ordered keys, plus `minFrequency`. Promote on get/update; evict the oldest key in the minimum-frequency bucket. | Average `O(1)`, `O(capacity)` · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
+| [2062. Count Vowel Substrings](https://leetcode.com/problems/count-vowel-substrings-of-a-string/) | Reset at consonants. Count vowel-only windows with exactly five distinct vowels as `atMost(5) - atMost(4)`. | `O(n)`, `O(1)` alphabet · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
+| [460. LFU Cache](https://leetcode.com/problems/lfu-cache/) | Maintain key→value, key→frequency, frequency→LRU-ordered keys, plus `minFrequency`. Promote on get/update; evict the oldest key in the minimum-frequency bucket. | Average `O(1)`, `O(capacity)` · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
 | [253. Meeting Rooms II](https://leetcode.com/problems/meeting-rooms-ii/) | Sort by start, remove every expired end from a min-heap, insert the current end and track the largest heap size. | `O(n log n)`, `O(n)` · [IntervalActiveMinHeap.java](../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/IntervalActiveMinHeap.java#L168) |
-| [844. Backspace String Compare](https://leetcode.com/problems/backspace-string-compare/) | Simulate typing with a `Deque`. Push letters and pop on `#` if the stack has a letter. Compare the results. | `O(n+m)` time and space. The [Java bank](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) has the stack version and `backspaceCompareConstantSpace` for the `O(1)` space follow-up. |
+| [844. Backspace String Compare](https://leetcode.com/problems/backspace-string-compare/) | Simulate typing with a `Deque`. Push letters and pop on `#` if the stack has a letter. Compare the results. | `O(n+m)` time and space. The [Java bank](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) has the stack version and `backspaceCompareConstantSpace` for the `O(1)` space follow-up. |
 | [160. Intersection of Two Linked Lists](https://leetcode.com/problems/intersection-of-two-linked-lists/) | When each pointer reaches its tail, redirect it to the other head. Each traverses `a+b`, equalizing unequal prefixes. Compare node identity, not value. | `O(n+m)`, `O(1)` · [Intersection.java](../../src/main/java/org/chijai/day4/LinkedList/session1/Intersection.java#L61) |
 | [20. Valid Parentheses](https://leetcode.com/problems/valid-parentheses/) | Push the expected closing delimiter for every opener; each closer must equal the stack top, and the stack must finish empty. | `O(n)`, `O(n)` · [ValidParentheses.java](../../src/main/java/org/chijai/day5/stack/session3/ValidParentheses.java#L732) |
 | [146. LRU Cache](https://leetcode.com/problems/lru-cache/) | Map gives node lookup; doubly linked list gives constant-time unlink/relink and least-recent eviction. Get and update both move a node to MRU. | `O(1)`, `O(capacity)` · [LruCache.java](../../src/main/java/org/chijai/day4/LinkedList/session3/LruCache.java#L114) |
-| [2008. Maximum Earnings From Taxi](https://leetcode.com/problems/maximum-earnings-from-taxi/) | Sort rides by end. DP over rides: skip this ride or take it plus the best result ending no later than its start, found by binary search. | `O(n log n)`, `O(n)` · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
-| [696. Count Binary Substrings](https://leetcode.com/problems/count-binary-substrings/) | Track adjacent equal-character run lengths. Every boundary contributes `min(previousRun,currentRun)`. | `O(n)`, `O(1)` · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
-| [93. Restore IP Addresses](https://leetcode.com/problems/restore-ip-addresses/) | Backtrack exactly four components. Prune remaining length, leading zeros, component length >3 and values >255. | Bounded `O(3⁴)`, output space · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
+| [2008. Maximum Earnings From Taxi](https://leetcode.com/problems/maximum-earnings-from-taxi/) | Sort rides by end. DP over rides: skip this ride or take it plus the best result ending no later than its start, found by binary search. | `O(n log n)`, `O(n)` · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
+| [696. Count Binary Substrings](https://leetcode.com/problems/count-binary-substrings/) | Track adjacent equal-character run lengths. Every boundary contributes `min(previousRun,currentRun)`. | `O(n)`, `O(1)` · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
+| [93. Restore IP Addresses](https://leetcode.com/problems/restore-ip-addresses/) | Backtrack exactly four components. Prune remaining length, leading zeros, component length >3 and values >255. | Bounded `O(3⁴)`, output space · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
 | [56. Merge Intervals](https://leetcode.com/problems/merge-intervals/) | Sort by start; extend the current end on overlap, otherwise emit the current interval and start a new one. Clarify whether touching endpoints overlap. | `O(n log n)`, `O(n)` auxiliary plus output · [IntervalSortByStart.java](../../src/main/java/org/chijai/day1/Arrays/session4/Intervals/IntervalSortByStart.java#L205) |
-| [713. Subarray Product Less Than K](https://leetcode.com/problems/subarray-product-less-than-k/) | For positive numbers, grow a product window and shrink while product ≥ `k`. Each valid right endpoint adds `right-left+1` subarrays. Return zero when `k <= 1`. | `O(n)`, `O(1)` · [WellsFargoHackerRankDsaSolutions.java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java) |
+| [713. Subarray Product Less Than K](https://leetcode.com/problems/subarray-product-less-than-k/) | For positive numbers, grow a product window and shrink while product ≥ `k`. Each valid right endpoint adds `right-left+1` subarrays. Return zero when `k <= 1`. | `O(n)`, `O(1)` · [MixedDsaPracticeSolutions.java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java) |
 | [121. Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/) | Maintain the cheapest earlier price and best profit if selling today. Update minimum before/with each profit calculation. | `O(n)`, `O(1)` · [StockSeries1.java](../../src/main/java/org/chijai/day1/Arrays/session3/StockSeries1.java#L640) |
 
 ## 7.2 Additional questions explicitly supplied in the chat
@@ -1005,7 +1007,7 @@ Live company page: [Wells Fargo tagged problems on LeetCode](https://leetcode.co
 3. Run a widest-path variant of Dijkstra using a max-heap. For neighbor `v`, `candidate = min(pathScore[u], distance[v])`.
 4. Process the highest candidate first. When the destination is removed with its current best score, that score is optimal.
 
-Complexity: `O(n² log n)` time and `O(n²)` space. A threshold binary search plus BFS is also correct because reachability using cells of distance at least `x` is monotone. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
+Complexity: `O(n² log n)` time and `O(n²)` space. A threshold binary search plus BFS is also correct because reachability using cells of distance at least `x` is monotone. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
 
 Tests: thief at start/end → zero; single thief; several equal-best paths; narrow bottleneck; `n=1`; maximum-size grid.
 
@@ -1013,25 +1015,25 @@ Tests: thief at start/end → zero; single thief; several equal-best paths; narr
 
 Use a variable window and frequency map. Before adding the rightmost character the window is valid, so only that newly added character can violate the bound. Shrink from the left while its count exceeds `k`. Update the best result only on a strictly larger length so ties retain the earliest substring.
 
-Complexity: `O(n)` time and `O(alphabet)` space. Clarify `k <= 0`, empty input, case sensitivity and whether Unicode code points—not UTF-16 `char`s—are required. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
+Complexity: `O(n)` time and `O(alphabet)` space. Clarify `k <= 0`, empty input, case sensitivity and whether Unicode code points—not UTF-16 `char`s—are required. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
 
 ### C. LCM of permutation-cycle lengths modulo `1_000_000_007`
 
 Walk every unvisited permutation index to obtain disjoint cycle lengths. Do **not** repeatedly compute an ordinary LCM and then take modulo; the true LCM can overflow before modulo and modular division is invalid. Prime-factor each cycle length, retain the maximum exponent of every prime, and multiply `prime^maximumExponent mod M` using binary exponentiation.
 
-If constraints are modest, trial division gives roughly `O(n√n)` worst-case factor work; for large constraints, precompute smallest prime factors with a sieve for near `O(n log log n)` preprocessing plus factorization. Validate that the array really is a permutation of `1..n`. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
+If constraints are modest, trial division gives roughly `O(n√n)` worst-case factor work; for large constraints, precompute smallest prime factors with a sieve for near `O(n log log n)` preprocessing plus factorization. Validate that the array really is a permutation of `1..n`. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
 
 ### D. Binary-search code review
 
 Correct inclusive-bound template: initialize `left=0`, `right=n-1`; loop while `left<=right`; use `middle=left+(right-left)/2`; set `left=middle+1` or `right=middle-1`; return `-1` when absent. Typical defects are `left < right`, failing to move past `middle`, using `right=n`, and `(left+right)/2` overflow.
 
-Tests: empty array, one element present/absent, first, last, middle, absent between values, duplicates with clearly stated “any/first/last” contract. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
+Tests: empty array, one element present/absent, first, last, middle, absent between values, duplicates with clearly stated “any/first/last” contract. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
 
 ## 7.3 Canonical examples named in the supplied preparation text
 
-- [14. Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/): start with the first string as the prefix and shorten it until every string starts with it; `O(total compared characters)`. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
-- [268. Missing Number](https://leetcode.com/problems/missing-number/): XOR all indices and values with `n`; pairs cancel and the missing value remains; `O(n)` time, `O(1)` space, no sum overflow. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
-- [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/): Kadane’s invariant is the best subarray ending exactly here; either start at the current value or extend the previous result. Initialize from the first value so all-negative input works. `O(n)`/`O(1)`. [Java](../../src/main/java/WellsFargoHackerRankDsaSolutions.java)
+- [14. Longest Common Prefix](https://leetcode.com/problems/longest-common-prefix/): start with the first string as the prefix and shorten it until every string starts with it; `O(total compared characters)`. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
+- [268. Missing Number](https://leetcode.com/problems/missing-number/): XOR all indices and values with `n`; pairs cancel and the missing value remains; `O(n)` time, `O(1)` space, no sum overflow. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
+- [53. Maximum Subarray](https://leetcode.com/problems/maximum-subarray/): Kadane’s invariant is the best subarray ending exactly here; either start at the current value or extend the previous result. Initialize from the first value so all-negative input works. `O(n)`/`O(1)`. [Java](../../src/main/java/org/chijai/revision/MixedDsaPracticeSolutions.java)
 
 ## 7.4 Pattern and test checklist
 

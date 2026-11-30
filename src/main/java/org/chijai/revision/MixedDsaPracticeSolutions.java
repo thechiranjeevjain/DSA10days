@@ -1,4 +1,4 @@
-package org.chijai.wellsfargo;
+package org.chijai.revision;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,14 +14,13 @@ import java.util.PriorityQueue;
 import java.util.Set;
 
 /**
- * Blank-screen Java reference for every DSA problem named in the Wells Fargo
- * HackerRank/interview companion. Each method is intentionally self-contained.
+ * Blank-screen Java references for mixed DSA practice. Each method is self-contained.
  */
-public final class WellsFargoHackerRankDsaSolutions {
+public final class MixedDsaPracticeSolutions {
     private static final long MOD = 1_000_000_007L;
     private static final int[][] DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-    private WellsFargoHackerRankDsaSolutions() {
+    private MixedDsaPracticeSolutions() {
     }
 
     // LeetCode 2904: O(n^2) time, O(1) auxiliary space apart from substrings.
@@ -783,7 +782,7 @@ public final class WellsFargoHackerRankDsaSolutions {
         require("fl".equals(longestCommonPrefix(new String[]{"flower", "flow", "flight"})), "prefix");
         require(missingNumber(new int[]{3, 0, 1}) == 2, "missing number");
         require(maximumSubarray(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}) == 6, "maximum subarray");
-        System.out.println("Wells Fargo HackerRank DSA solution smoke tests passed.");
+        System.out.println("Mixed DSA practice solution smoke tests passed.");
     }
 
     private static void require(boolean condition, String name) {

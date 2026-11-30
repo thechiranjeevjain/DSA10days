@@ -1,5 +1,7 @@
 # Wells Fargo HackerRank — Eight-Hour Must-Cover Guide
 
+> Reference archive. Use the [Wells Fargo L1 index](WellsFargo_L1_Index.md) for the current study order.
+
 **Read in order.** The invitation specifies a 90-minute HackerRank assessment. Use four Java coding tasks, one REST API task, and one SQL task as the practice format based on the recruiter’s prior same-role report. Prepare Java Streams, collections, DSA, and one small stateful class. Practise Spring endpoint implementation with Booking and check the short REST-client example if the task supplies an endpoint to call. The live test page gives the actual format and rules.
 
 ## What to cover first and why

@@ -82,7 +82,7 @@ def fixed_cases(connection, original, variations):
 
 
 def mock_cases(connection):
-    mocks = queries(HERE.parent / "mocks" / "answers.sql")
+    mocks = queries(HERE / "mocks" / "answers.sql")
     rows = connection.execute(mocks["mock1"]).fetchall()
     assert_equal([row[0] for row in rows], [101, 104, 105, 107, 108, 109, 110, 112],
                  "mock1 strictly greater than 25 percent; latest and prior")

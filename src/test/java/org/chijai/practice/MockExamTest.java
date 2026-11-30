@@ -1,4 +1,4 @@
-package org.chijai.wellsfargo.mastery;
+package org.chijai.practice;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
