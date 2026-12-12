@@ -26,6 +26,9 @@ counts.merge(7L, 1, Integer::sum);
 `synchronized` provides mutual exclusion and visibility; ReentrantLock adds timed/interruptible acquisition. Avoid nested locks or enforce global order. ConcurrentHashMap individual operations are thread safe, not arbitrary multi-step workflows. JVM locks do not coordinate multiple service instances.
 
 ## P0 — Executor and backpressure
+
+Run the [bounded executor and configuration snapshot drills](../ConcurrencyDrills.java). The [JUnit cases](../../../../../../../src/test/java/org/chijai/java/ConcurrencyDrillsTest.java) hold one worker with a latch, fill the queue, and verify rejection. They also check that an in-flight decision keeps its captured limit version while later decisions read the update. The volatile reference publishes the immutable snapshot. The monitor serializes the version comparison and replacement. [JDK 17 executor contract](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html) · [Java Memory Model](https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html)
+
 ```java
 ExecutorService pool = new ThreadPoolExecutor(4, 8, 30, TimeUnit.SECONDS,
     new ArrayBlockingQueue<>(100), new ThreadPoolExecutor.AbortPolicy());

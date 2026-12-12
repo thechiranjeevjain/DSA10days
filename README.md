@@ -8,6 +8,7 @@ The Java files under `src/main/java/org/chijai` are the source of truth. The `ds
 
 | Situation | Open / run |
 |---|---|
+| Live coding in IntelliJ | [Create a Java interview session](../../../interview-sessions/README.md) |
 | Interview in 10 minutes | `dsa-review/interview/README.md`, then `dsa-review/notes/PRE_ZOOM_INTERVIEW_RAM_CACHE.md` |
 | Need the ranked study order | `dsa-review/interview/01_ZERO_TO_HERO_RANKED_TABLE.md` |
 | Need complete LeetCode source index | `dsa-review/interview/07_LEETCODE_SOLVED_INDEX.md` |

@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="938" style="display:block;width:100vw;height:100vh" viewBox="0 0 1920 938" role="img" aria-labelledby="title description">
+<title id="title">Trading System Architecture</title>
+<desc id="description">Generic exchange architecture with order flow, risk processing, high availability and deployment.</desc>
+<defs>
+ <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#34485e"/></marker>
+ <style>
+  text{font-family:"Segoe UI",Arial,sans-serif;fill:#142337;text-anchor:middle} 
+  text[text-anchor="start"]{text-anchor:start}
+  .headline{font-size:34px;font-weight:750}
+  .section{font-size:20px;font-weight:750;letter-spacing:.35px}
+  .boundary-label{font-size:16px;font-weight:700;fill:#425467}
+  .node-name{font-size:18px;font-weight:700}
+  .store ~ .node-name{paint-order:stroke fill;stroke:#e4effd;stroke-width:3;stroke-linejoin:round}
+  .copy{font-size:15.5px;fill:#23384c}
+  .hint,.legend{font-size:15px;font-weight:600;fill:#435468}
+  .label{font-size:14.5px;font-weight:650;fill:#253c54;paint-order:stroke fill;stroke:#f6f8fa;stroke-width:5px;stroke-linejoin:round}
+  .band{fill:#f6f8fa;stroke:#c4cfda;stroke-width:1.5}
+  .boundary{fill:#f0f3f6;stroke:#77889a;stroke-width:1.5;stroke-dasharray:6 4}
+  .node{stroke-width:1.5}
+  .service{fill:#e7f4e7;stroke:#608e65}
+  .store{fill:#e4effd;stroke:#5985b6}
+  .bus{fill:#eee4f7;stroke:#8c60a9}
+  .person{fill:#fff3cd;stroke:#b58b2e}
+  .risk{fill:#ffe9cd;stroke:#b77722}
+  .plain{fill:#fff;stroke:#8193a6}
+  .uncertain{stroke-dasharray:5 3}
+  .arrow,.both,.optional,.rail{fill:none;stroke:#34485e;stroke-width:1.75;stroke-linejoin:round}
+  .rail{stroke:#8c60a9;stroke-width:2.5}
+  .arrow,.both,.optional{marker-end:url(#tip)}
+  .both{marker-start:url(#tip)}
+  .optional{stroke-dasharray:6 4}
+ </style>
+</defs>
+<rect width="1920" height="938" fill="#fff"/>
+<text x="960" y="41" class="headline">Trading System Architecture</text>
+<rect x="20" y="50" width="1880" height="210" rx="12" class="band"/><text x="40" y="75" class="section" text-anchor="start">ORDER ENTRY AND MATCHING</text>
+<rect x="20" y="270" width="1880" height="332" rx="12" class="band"/><text x="40" y="295" class="section" text-anchor="start">RISK CONFIGURATION, STATE AND EVENT PROCESSING</text>
+<rect x="20" y="612" width="1880" height="137" rx="12" class="band"/><text x="40" y="637" class="section" text-anchor="start">HIGH AVAILABILITY AND RECOVERY</text>
+<rect x="20" y="759" width="1880" height="138" rx="12" class="band"/><text x="40" y="784" class="section" text-anchor="start">BUILD, PACKAGE AND DEPLOY</text>
+<g aria-label="Order entry and matching"><rect x="665" y="81" width="407" height="170" rx="9" class="boundary"/><text x="700" y="97" class="boundary-label" text-anchor="start">Sequenced message fabric</text>
+<rect x="1133" y="81" width="750" height="170" rx="9" class="boundary"/><text x="1260" y="97" class="boundary-label" text-anchor="start">Partitioned matching engine JVM</text>
+<path d="M203 117H321" class="both"/>
+<path d="M203 152H279V164H321" class="both"/>
+<path d="M322 211H123V162" class="arrow"/>
+<path d="M322 234H83V162" class="optional"/>
+<path d="M590 111H688" class="both"/>
+<path d="M590 165H688" class="both"/>
+<path d="M590 218H643V151H691" class="both"/>
+<path d="M812 160V194" class="both"/>
+<path d="M1027 117H1257" class="arrow"/>
+<path d="M1257 151H1027" class="arrow"/>
+<path d="M1487 117H1627" class="arrow"/>
+<path d="M1627 153H1487" class="arrow"/>
+<path d="M1025 144H1050V227H1737V209" class="arrow"/>
+<path d="M1050 227V447" class="rail"/>
+<text x="264" y="109" class="label">FIX / TCP</text>
+<text x="263" y="176" class="label">OUCH / TCP</text>
+<text x="211" y="204" class="label">ITCH / SoupBinTCP</text>
+<text x="201" y="246" class="label">MoldUDP64 · UDP multicast</text>
+<text x="637" y="104" class="label">Order events</text>
+<text x="637" y="159" class="label">Order events</text>
+<text x="637" y="211" class="label">Feed events</text>
+<text x="912" y="182" class="label">Append / replay by sequence</text>
+<text x="1149" y="110" class="label">Sequenced orders</text>
+<text x="1149" y="145" class="label">Acks / trades</text>
+<text x="1557" y="110" class="label">Java event</text>
+<text x="1557" y="147" class="label">Accept / reject</text>
+<text x="1387" y="219" class="label">Config / breach / cancels</text>
+<g><rect x="39" y="103" width="164" height="59" rx="29.5" class="node person"/><text x="121" y="138.5" class="node-name">Member</text></g>
+<g><rect x="322" y="89" width="268" height="44" rx="8" class="node service"/><text x="456" y="108.5" class="node-name">FIX gateways</text><text x="456" y="125.5" class="copy">Orders, market data, clearing</text></g>
+<g><rect x="322" y="143" width="268" height="44" rx="8" class="node service"/><text x="456" y="162.5" class="node-name">Binary order gateway</text><text x="456" y="179.5" class="copy">OUCH over SoupBinTCP</text></g>
+<g><rect x="322" y="196" width="268" height="48" rx="8" class="node service"/><text x="456" y="217" class="node-name">Market-data feeds</text><text x="456" y="235" class="copy">ITCH, Glimpse, rewind</text></g>
+<g><path class="node bus" d="M698 106H1018L1028 133.5L1018 161H698L688 133.5Z"/><text x="858" y="130.5" class="node-name">Typed messages</text><text x="858" y="148.5" class="copy">Sequencing and partition routing</text></g>
+<g><path class="node store" d="M688 200a170 6 0 0 1 340 0v35a170 6 0 0 1 -340 0Z"/><ellipse class="node store" cx="858" cy="200" rx="170" ry="6"/><text x="858" y="215" class="node-name">Disk journal and store</text><text x="858" y="232" class="copy">Replay by message sequence</text></g>
+<g><rect x="1258" y="102" width="229" height="67" rx="8" class="node service"/><text x="1372.5" y="132.5" class="node-name">Matching engine</text><text x="1372.5" y="150.5" class="copy">Partitioned order books</text></g>
+<g><rect x="1628" y="102" width="242" height="107" rx="8" class="node risk"/><text x="1749" y="134.5" class="node-name">Pre-trade risk plug-in</text><text x="1749" y="152.5" class="copy">In-process checks</text><text x="1749" y="170.5" class="copy">Wait for loaded limits</text><text x="1749" y="188.5" class="copy">Reject on unexpected error</text></g></g>
+<g aria-label="Risk configuration, state and event processing"><path d="M204 330H269" class="both"/>
+<path d="M204 392H269" class="both"/>
+<path d="M504 392H611" class="both"/>
+<path d="M777 329H837V447" class="arrow"/>
+<path d="M821 392H924V447" class="both"/>
+<path d="M1050 329H1148" class="both"/>
+<path d="M1430 329H1580" class="both"/>
+<path d="M180 447H1740" class="rail"/>
+<path d="M180 447V482" class="both"/>
+<path d="M492 447V482" class="arrow"/>
+<path d="M804 447V482" class="both"/>
+<path d="M1116 447V482" class="arrow"/>
+<path d="M1428 447V482" class="arrow"/>
+<path d="M1740 447V482" class="arrow"/>
+<text x="180" y="469" class="label">Ref data / limits</text>
+<text x="492" y="469" class="label">Startup / replay</text>
+<text x="804" y="469" class="label">Trades / breaches / cancels</text>
+<text x="1116" y="469" class="label">Journal replay</text>
+<text x="1428" y="469" class="label">Commands / config</text>
+<text x="1740" y="469" class="label">Breach / config</text>
+<path d="M492 534V554" class="arrow"/>
+<path d="M1116 534V554" class="both"/>
+<path d="M1428 534V554" class="arrow"/>
+<path d="M1740 534V554" class="arrow"/>
+<text x="237" y="321" class="label">REST</text>
+<text x="237" y="350" class="label">HTTPS</text>
+<text x="237" y="385" class="label">HTTPS</text>
+<text x="558" y="384" class="label">WSS / mTLS</text>
+<text x="862" y="320" class="label">Commands / config</text>
+<text x="923" y="418" class="label">UI messages</text>
+<text x="1097" y="322" class="label">Ref data</text>
+<text x="1505" y="320" class="label">Read / write</text>
+<text x="1098" y="439" class="label">Same message fabric</text>
+<g><rect x="39" y="306" width="165" height="48" rx="24" class="node person"/><text x="121.5" y="336" class="node-name">Risk operator</text></g>
+<g><rect x="270" y="306" width="507" height="48" rx="8" class="node service"/><text x="523.5" y="327" class="node-name">Risk API</text><text x="523.5" y="345" class="copy">JWT, ACL, event-thread handoff · 202 + status polling</text></g>
+<g><rect x="39" y="368" width="165" height="48" rx="24" class="node person"/><text x="121.5" y="398" class="node-name">Browser user</text></g>
+<g><rect x="270" y="368" width="234" height="49" rx="8" class="node service"/><text x="387" y="389.5" class="node-name">Risk web tier</text><text x="387" y="407.5" class="copy">HTTPS and OAuth2 login</text></g>
+<g><rect x="612" y="368" width="209" height="49" rx="8" class="node service"/><text x="716.5" y="389.5" class="node-name">UI backend</text><text x="716.5" y="407.5" class="copy">WSS with mutual TLS</text></g>
+<g><rect x="1149" y="306" width="281" height="48" rx="8" class="node service"/><text x="1289.5" y="327" class="node-name">Reference-data service</text><text x="1289.5" y="345" class="copy">Ingest, publish, API</text></g>
+<g><path class="node store" d="M1581 312a144.5 6 0 0 1 289 0v36a144.5 6 0 0 1 -289 0Z"/><ellipse class="node store" cx="1725.5" cy="312" rx="144.5" ry="6"/><text x="1725.5" y="327" class="node-name">PostgreSQL</text><text x="1725.5" y="345" class="copy">Reference data</text></g>
+<g><rect x="40" y="482" width="280" height="52" rx="8" class="node service"/><text x="180" y="505" class="node-name">Risk configuration</text><text x="180" y="523" class="copy">Publishes limits and config</text></g>
+<g><rect x="352" y="482" width="280" height="52" rx="8" class="node service"/><text x="492" y="505" class="node-name">Bootstrap service</text><text x="492" y="523" class="copy">Loads persisted state</text></g>
+<g><rect x="664" y="482" width="280" height="52" rx="8" class="node service"/><text x="804" y="505" class="node-name">Post-trade exposure</text><text x="804" y="523" class="copy">Breaches and mass cancel</text></g>
+<g><rect x="976" y="482" width="280" height="52" rx="8" class="node service"/><text x="1116" y="505" class="node-name">Risk history</text><text x="1116" y="523" class="copy">Replayable exposure state</text></g>
+<g><rect x="1288" y="482" width="280" height="52" rx="8" class="node service"/><text x="1428" y="505" class="node-name">Risk audit</text><text x="1428" y="523" class="copy">Command and config records</text></g>
+<g><rect x="1600" y="482" width="280" height="52" rx="8" class="node service"/><text x="1740" y="505" class="node-name">Notifications</text><text x="1740" y="523" class="copy">Email over SMTP</text></g>
+<g><rect x="352" y="555" width="280" height="31" rx="8" class="node plain"/><text x="492" y="576.5" class="node-name">Startup state loaded</text></g>
+<g><path class="node store" d="M976 561a140 6 0 0 1 280 0v19a140 6 0 0 1 -280 0Z"/><ellipse class="node store" cx="1116" cy="561" rx="140" ry="6"/><text x="1116" y="576.5" class="node-name">History files</text></g>
+<g><path class="node store" d="M1288 561a140 6 0 0 1 280 0v19a140 6 0 0 1 -280 0Z"/><ellipse class="node store" cx="1428" cy="561" rx="140" ry="6"/><text x="1428" y="576.5" class="node-name">Rolling JSON audit files</text></g>
+<g><rect x="1600" y="555" width="280" height="31" rx="15.5" class="node person"/><text x="1740" y="576.5" class="node-name">Email recipients</text></g></g>
+<g aria-label="High availability and recovery"><path d="M292 677H396" class="both"/>
+<path d="M655 677H794" class="both"/>
+<path d="M655 695H712V719H794" class="both"/>
+<path d="M1061 719H1178" class="arrow"/>
+<path d="M1320 665V650H927V652" class="arrow"/><text x="1130" y="645" class="label">New primary role</text>
+<text x="344" y="669" class="label">gRPC / TLS</text>
+<text x="344" y="700" class="label">Protobuf</text>
+<text x="722" y="670" class="label">Role / heartbeat</text>
+<text x="738" y="739" class="label">Standby role</text>
+<text x="1119" y="711" class="label">Lease loss</text>
+<g><path class="node store" d="M40 656a126 6 0 0 1 252 0v51a126 6 0 0 1 -252 0Z"/><ellipse class="node store" cx="166" cy="656" rx="126" ry="6"/><text x="166" y="678.5" class="node-name">Coordination store</text><text x="166" y="696.5" class="copy">etcd · Raft quorum and leases</text></g>
+<g><rect x="397" y="650" width="258" height="63" rx="8" class="node service"/><text x="526" y="678.5" class="node-name">Election sidecar</text><text x="526" y="696.5" class="copy">Heartbeats and lease retry</text></g>
+<g><rect x="795" y="653" width="266" height="40" rx="8" class="node service"/><text x="928" y="670.5" class="node-name">Primary</text><text x="928" y="687.5" class="copy">Applies stream and sends output</text></g>
+<g><rect x="795" y="700" width="266" height="40" rx="8" class="node service"/><text x="928" y="717.5" class="node-name">Standby</text><text x="928" y="734.5" class="copy">Catches up by sequence</text></g>
+<g><rect x="1179" y="665" width="287" height="72" rx="8" class="node service"/><text x="1322.5" y="689" class="node-name">Promotion</text><text x="1322.5" y="707" class="copy">Validate sequence and time</text><text x="1322.5" y="725" class="copy">Fence old writer</text></g>
+<g><rect x="1528" y="650" width="351" height="83" rx="8" class="node plain"/><text x="1703.5" y="679.5" class="node-name">Snapshot restore dependencies</text><text x="1703.5" y="697.5" class="copy">Config → history → own state</text><text x="1703.5" y="715.5" class="copy">Snapshot-before profile</text></g></g>
+<g aria-label="Build, package and deploy" transform="translate(0 -142)"><path d="M270 990H329" class="arrow"/>
+<path d="M573 990H639" class="arrow"/>
+<path d="M802 990H868" class="arrow"/>
+<path d="M1110 990H1184" class="arrow"/>
+<path d="M1527 990H1463" class="arrow"/>
+<path d="M460 952V942H1810V953" class="optional"/>
+<text x="300" y="981" class="label">Build</text>
+<text x="606" y="981" class="label">Kits</text>
+<text x="833" y="981" class="label">Install</text>
+<text x="1147" y="981" class="label">Start</text>
+<text x="1494" y="981" class="label">Pins</text>
+<text x="1065" y="939" class="label">Versioned images for Helm</text>
+<g><rect x="40" y="953" width="230" height="72" rx="8" class="node service"/><text x="155" y="977" class="node-name">CI pipelines</text><text x="155" y="995" class="copy">TeamCity · classic kits</text><text x="155" y="1013" class="copy">GitLab CI · component builds</text></g>
+<g><path class="node store" d="M330 959a121.5 6 0 0 1 243 0v60a121.5 6 0 0 1 -243 0Z"/><ellipse class="node store" cx="451.5" cy="959" rx="121.5" ry="6"/><text x="451.5" y="986" class="node-name">Artifact store</text><text x="451.5" y="1004" class="copy">RPMs, JARs, images</text></g>
+<g><rect x="640" y="953" width="162" height="72" rx="8" class="node service"/><text x="721" y="986" class="node-name">RPM kits</text><text x="721" y="1004" class="copy">Versioned packages</text></g>
+<g><rect x="869" y="953" width="241" height="72" rx="8" class="node service"/><text x="989.5" y="977" class="node-name">On-prem installer</text><text x="989.5" y="995" class="copy">SSH, rsync, RPM</text><text x="989.5" y="1013" class="copy">Install, configure, check</text></g>
+<g><rect x="1185" y="953" width="278" height="72" rx="8" class="node service"/><text x="1324" y="986" class="node-name">On-prem Linux</text><text x="1324" y="1004" class="copy">Starts pinned risk containers</text></g>
+<g><rect x="1528" y="953" width="167" height="72" rx="8" class="node service"/><text x="1611.5" y="986" class="node-name">Compose</text><text x="1611.5" y="1004" class="copy">Pinned images</text></g>
+<g><rect x="1743" y="953" width="135" height="72" rx="8" class="node service uncertain"/><text x="1810.5" y="986" class="node-name">K8s / Helm</text><text x="1810.5" y="1004" class="copy">EKS Anywhere</text></g></g>
+<g aria-label="Shape and arrow legend" transform="translate(0 -142)"><rect x="42" y="1052" width="24" height="15" rx="4" class="node service"/>
+<text x="77" y="1065" class="legend" text-anchor="start">Service</text>
+<rect x="215" y="1052" width="24" height="15" rx="4" class="node bus"/>
+<text x="250" y="1065" class="legend" text-anchor="start">Bus / message</text>
+<rect x="426" y="1052" width="24" height="15" rx="4" class="node store"/>
+<text x="461" y="1065" class="legend" text-anchor="start">Persistent store</text>
+<rect x="662" y="1052" width="24" height="15" rx="4" class="node person"/>
+<text x="697" y="1065" class="legend" text-anchor="start">Person</text>
+<rect x="808" y="1052" width="24" height="15" rx="4" class="node risk"/>
+<text x="843" y="1065" class="legend" text-anchor="start">Pre-trade risk</text>
+<path d="M1069 1059H1115" class="arrow"/>
+<text x="1126" y="1065" class="legend" text-anchor="start">Message flow</text>
+<path d="M1330 1059H1376" class="optional"/>
+<text x="1387" y="1065" class="legend" text-anchor="start">Alternative flow</text></g>
+</svg>

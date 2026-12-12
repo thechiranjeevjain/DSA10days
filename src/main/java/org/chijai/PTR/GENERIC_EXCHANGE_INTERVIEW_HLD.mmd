@@ -1,0 +1,209 @@
+---
+title: Trading System Architecture
+config:
+  htmlLabels: false
+  theme: base
+  themeVariables:
+    fontFamily: 'Segoe UI, Arial, sans-serif'
+    fontSize: '18px'
+    clusterBkg: '#f6f8fa'
+    clusterBorder: '#c9d2dc'
+    lineColor: '#34485e'
+  flowchart:
+    curve: linear
+    nodeSpacing: 26
+    rankSpacing: 36
+---
+flowchart TB
+    %% The main path shows what has to happen before an order reaches its book.
+    subgraph ORDER_PLANE["Order entry and matching"]
+        MEMBER(["👤 Member"])
+        subgraph GATEWAYS["Order gateways and feed services"]
+            TEXT_GATEWAY["FIX gateway family<br/>Order entry, market data, clearing"]
+            BINARY_GATEWAY["Binary order gateway<br/>OUCH order entry"]
+            MARKET_FEED["Market-data feed services<br/>ITCH, Glimpse snapshots and rewind"]
+        end
+        subgraph FABRIC["Sequenced message fabric"]
+            BUS{{"Typed messages<br/>Sequencing and partition routing"}}
+            DISK_JOURNAL[("Disk journal and store<br/>Read and replay by sequence")]
+            BUS -->|"Append sequenced events"| DISK_JOURNAL
+            DISK_JOURNAL -->|"Replay stored events"| BUS
+        end
+
+        subgraph MATCHING_JVM["Matching engine JVM · partitioned"]
+            MATCHER["Matching engine<br/>Order books"]
+            RISK_CHECK["Pre-trade risk decision<br/>Check each order after config is ready<br/>Reject on unexpected error"]
+        end
+
+        MEMBER <-->|"FIX over TCP"| TEXT_GATEWAY
+        MEMBER <-->|"OUCH over SoupBinTCP / TCP"| BINARY_GATEWAY
+        TEXT_GATEWAY <-->|"Typed messages"| BUS
+        BINARY_GATEWAY <-->|"Typed messages"| BUS
+        MARKET_FEED <-->|"Feed events"| BUS
+        MARKET_FEED -->|"ITCH over SoupBinTCP / TCP"| MEMBER
+        MARKET_FEED -.->|"ITCH over MoldUDP64 / UDP multicast · feed option"| MEMBER
+        BUS -->|"Sequence and route orders"| MATCHER
+        MATCHER -->|"Acknowledgements and trades"| BUS
+        MATCHER -->|"In-process Java order event"| RISK_CHECK
+        RISK_CHECK -->|"Accept or reject"| MATCHER
+        BUS -->|"Configuration, breach and mass-cancel messages"| RISK_CHECK
+    end
+
+    subgraph RISK_PLANE["Risk configuration, state and event processing"]
+        subgraph ACCESS["Operator access"]
+            OPERATOR(["👤 Risk operator"])
+            BROWSER(["👤 Browser"])
+            RISK_API["Risk API<br/>OAuth2 JWT and per-call ACL<br/>Cached reads · writes return 202, then poll status"]
+            RISK_WEB["Risk web tier<br/>Static UI and OAuth2 login"]
+            RISK_UI["Risk UI backend<br/>WebSocket UI messages"]
+            OPERATOR -->|"REST over HTTPS · submit and poll"| RISK_API
+            RISK_API -->|"Read response · 202 / status"| OPERATOR
+            OPERATOR -->|"Open UI"| BROWSER
+            BROWSER <-->|"HTTPS · UI requests and responses"| RISK_WEB
+            RISK_WEB <-->|"WSS with mutual TLS"| RISK_UI
+        end
+
+        subgraph REFERENCE["Reference data"]
+            REF_SERVICE["Reference-data services<br/>Ingest, publish and migrate"]
+            REF_API["Reference-data API and UI"]
+            REF_DATABASE[("PostgreSQL<br/>Reference data")]
+            REF_API <-->|"Reference query and results"| REF_SERVICE
+            REF_SERVICE <-->|"Read / write reference data"| REF_DATABASE
+        end
+
+        subgraph RISK_PROCESSES["Risk services · separate Spring JVMs"]
+            RISK_CONFIG["Risk configuration<br/>Reads reference data and publishes config"]
+            BOOTSTRAP["Bootstrap service<br/>Load persisted state"]
+            EXPOSURE["Exposure service<br/>Post-trade exposure and breaches<br/>Order cancel / mass cancel"]
+            HISTORY["History service<br/>Replayable exposure state"]
+            AUDIT["Audit service<br/>Command and config records"]
+            NOTIFICATIONS["Notification service<br/>Email via SMTP"]
+            HISTFILES[("History files")]
+            AUDITFILES[("Rolling JSON audit files")]
+            LOADED_STATE(["Startup state loaded"])
+            RECIPIENTS(["Email recipients"])
+            HISTORY <-->|"Persist / replay"| HISTFILES
+            AUDIT -->|"Write JSON locally"| AUDITFILES
+            BOOTSTRAP -->|"Restore state"| LOADED_STATE
+            NOTIFICATIONS -->|"Send email via SMTP"| RECIPIENTS
+        end
+
+    end
+
+    SNAPSHOT_SOURCE["Snapshot service"]
+    SNAPSHOT_SOURCE -.->|"Snapshot before startup"| MATCHER
+    BROWSER <-->|"Reference-data UI"| REF_API
+    RISK_API -->|"Event-thread handoff · commands and config"| BUS
+    RISK_UI <-->|"UI messages"| BUS
+    REF_SERVICE <-->|"Reference-data messages"| BUS
+    BUS <-->|"Reference data and limits"| RISK_CONFIG
+    BUS -->|"Startup and replay inputs"| BOOTSTRAP
+    BUS -->|"Trades in"| EXPOSURE
+    EXPOSURE -->|"Breaches and cancels out"| BUS
+    BUS -->|"Journal replay"| HISTORY
+    BUS -->|"Commands and config"| AUDIT
+    BUS -->|"Breach and config consumer registration"| NOTIFICATIONS
+
+    %% The configuration readiness gate is documented. Individual cache update routes remain untraced.
+    %% The end-to-end email trigger remains untraced.
+    %% Separate JVMs or deployment components do not establish a unique image per service.
+    %% The risk API can terminate HTTPS upstream.
+
+    subgraph HA["High availability and recovery"]
+        direction LR
+        COORD_STORE[("Coordination store<br/>etcd · Raft quorum / leases<br/>Quorum required for writes")]
+        ELECTION_SIDECAR["Election sidecar<br/>Heartbeat, leases and fixed-delay retry"]
+        PRIMARY["Primary<br/>Applies ordered stream and publishes output"]
+        STANDBY["Standby<br/>Applies stream and catches up by sequence"]
+        PROMOTION["Promotion after lease loss<br/>Validate sequence and time before promotion<br/>Fence old writer before new output"]
+        COORD_STORE <-->|"gRPC over TLS · Protobuf lease messages"| ELECTION_SIDECAR
+        ELECTION_SIDECAR <-->|"Primary role and heartbeats over TCP"| PRIMARY
+        ELECTION_SIDECAR <-->|"Standby role and heartbeats over TCP"| STANDBY
+        STANDBY -->|"Lease loss · catch up and validate"| PROMOTION
+        PROMOTION -->|"New primary role"| PRIMARY
+    end
+
+    subgraph STARTUP["Snapshot restore dependencies · profile-specific"]
+        direction LR
+        START_REF["Reference publication / risk config"] -->|"Restore config"| START_HIST["Risk history"]
+        START_HIST -->|"Restore history"| START_RISK["Exposure, notification, API, audit and UI backend"]
+        START_RISK -->|"Load applicable state"| START_MATCH["Matching engine"]
+    end
+
+    subgraph FOLLOWUPS["Interview follow-ups · contracts to verify"]
+        direction TB
+        subgraph ORDER_CONTRACTS["Order and risk guarantees"]
+            direction LR
+            ACK_PROBE["Acknowledgement and durability<br/>Which response means receipt or acceptance?<br/>What must be durable before it is sent?"]
+            LIMIT_PROBE["Shared limit across partitions<br/>Who owns remaining capacity?<br/>Single owner or partition reservations?"]
+            READY_PROBE["Risk state readiness<br/>Which config and replay point are required?<br/>What if state is missing or stale?"]
+            ACK_PROBE ~~~ LIMIT_PROBE ~~~ READY_PROBE
+        end
+        subgraph FAILURE_PROOF["State changes, overload and proof"]
+            direction LR
+            EXPOSURE_PROBE["Exposure lifecycle<br/>Trace a partial fill, cancel and replace<br/>Replay an event and check for double counting"]
+            OVERLOAD_PROBE["Slow consumer and backpressure<br/>What queues, pauses or rejects?<br/>Which outputs must be recoverable?"]
+            TEST_PROBE["Latency and failover tests<br/>Measure tail latency under bursts and skew<br/>Test a lost ack, standby catch-up and fencing"]
+            EXPOSURE_PROBE ~~~ OVERLOAD_PROBE ~~~ TEST_PROBE
+        end
+    end
+
+    subgraph DELIVERY["Build, package and deploy"]
+        direction LR
+        CLASSIC_CI["Classic CI · TeamCity<br/>Kit and image build"]
+        COMPONENT_CI["Component CI · GitLab CI<br/>Versioned artifacts and images"]
+        RISK_BUILD["Risk service build<br/>Modules and OpenAPI contract"]
+        REPO[("Artifact store<br/>RPM kits, JARs and images")]
+        RELEASE["Release metadata<br/>Repo mapping and release notes"]
+        MANIFEST["Component BOM<br/>Pins risk image versions"]
+        COMPOSE["Risk Compose bundle<br/>Pinned images, host networking, shared fabric volume"]
+        KIT_CONFIG["Classic risk kit<br/>Process configuration and startup script"]
+        RPM["RPM kits"]
+        INSTALL["On-prem installer<br/>Install, configure, start and check"]
+        CLASSIC["On-prem Linux nodes"]
+        RISK_CONTAINERS["Risk JVM containers<br/>Primary / standby roles"]
+        DEPLOYMENT_AGENT["On-prem deployment tooling<br/>Playbook, agent and coordination store"]
+        ORCHESTRATED["Kubernetes / Helm<br/>EKS Anywhere target in reviewed artifacts"]
+        CLASSIC_CI -->|"Publish kits and images"| REPO
+        COMPONENT_CI -->|"Publish versioned JARs and images"| REPO
+        RISK_BUILD -->|"Publish risk service images"| REPO
+        RELEASE ~~~ REPO
+        REPO -->|"Versioned RPM kit"| RPM
+        RPM -->|"Kit and configuration"| INSTALL
+        INSTALL -->|"SSH / rsync · install RPM"| CLASSIC
+        REPO --> MANIFEST --> COMPOSE
+        COMPOSE -->|"Bundle Compose and container archive"| RPM
+        KIT_CONFIG --> RPM
+        COMPOSE -.->|"Pinned service configuration"| RISK_CONTAINERS
+        CLASSIC -->|"Process manager starts containers"| RISK_CONTAINERS
+        REPO --> DEPLOYMENT_AGENT
+        REPO -.->|"Versioned images for Helm route"| ORCHESTRATED
+    end
+
+    subgraph KEY["Legend"]
+        direction LR
+        PERSON_KEY(["👤 Person"]) ~~~ SERVICE_KEY["Service"] ~~~ STORE_KEY[("Persistent store")] ~~~ MSG_KEY{{"Messaging"}}
+        subgraph BOUNDARY_KEY["Process boundary"]
+            COMPONENT_KEY["Component"]
+        end
+    end
+
+    classDef messaging fill:#eee4f7,stroke:#8c60a9
+    classDef store fill:#e4effd,stroke:#5985b6
+    classDef service fill:#e7f4e7,stroke:#608e65
+    classDef person fill:#fff3cd,stroke:#b58b2e
+    classDef risk fill:#ffe9cd,stroke:#b77722
+    classDef optional fill:#e7f4e7,stroke:#608e65,stroke-dasharray:5 3
+    classDef example fill:#f8fafc,stroke:#93a9bc
+    class BUS,MSG_KEY messaging
+    class REF_DATABASE,HISTFILES,AUDITFILES,COORD_STORE,DISK_JOURNAL,REPO,STORE_KEY store
+    class TEXT_GATEWAY,BINARY_GATEWAY,MARKET_FEED,REF_SERVICE,REF_API,SNAPSHOT_SOURCE,SERVICE_KEY service
+    class MATCHER,RISK_CONFIG,BOOTSTRAP,EXPOSURE,HISTORY,AUDIT,NOTIFICATIONS,RISK_API,RISK_UI,RISK_WEB,PRIMARY,STANDBY,PROMOTION,REWIND,CLASSIC_CI,COMPONENT_CI,RPM,INSTALL,CLASSIC,COMPOSE service
+    class MEMBER,OPERATOR,BROWSER,RECIPIENTS,PERSON_KEY person
+    class RISK_CHECK risk
+    class ORCHESTRATED optional
+    class SNAPSHOT_REPLAY,ORDER_RETRY,SESSION_RETRY,CONSUMER_RETRY,API_RETRY example
+    class ACK_PROBE,LIMIT_PROBE,READY_PROBE,EXPOSURE_PROBE,OVERLOAD_PROBE,TEST_PROBE example
+    style MATCHING_JVM fill:#f6f8fa,stroke:#798692,stroke-dasharray:6 4
+    style FABRIC fill:#f6f8fa,stroke:#798692,stroke-dasharray:6 4
+    style BOUNDARY_KEY fill:#f3faf6,stroke:#91bda9

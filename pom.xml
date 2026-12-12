@@ -46,6 +46,28 @@
     </build>
     <profiles>
         <profile>
+            <id>concurrency-solutions</id>
+            <properties>
+                <dsa.build.directory>${project.basedir}/target/concurrency-solutions</dsa.build.directory>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>org/chijai/concurrency/**/*.java</include>
+                            </includes>
+                            <testIncludes>
+                                <testInclude>org/chijai/concurrency/**/*.java</testInclude>
+                            </testIncludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
             <id>assessment-mastery</id>
             <properties>
                 <dsa.build.directory>${project.basedir}/target/assessment-mastery</dsa.build.directory>

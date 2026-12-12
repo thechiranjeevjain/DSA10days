@@ -30,6 +30,16 @@ jcmd PID GC.heap_dump /secure/path/heap.hprof
 Startup examples: `-Xms512m -Xmx2g -Xlog:gc*:file=gc.log:time,level,tags`. Container memory budget must include native memory. NMT requires startup configuration (`-XX:NativeMemoryTracking=summary`); then `jcmd PID VM.native_memory summary`. Use matching JDK tools and permissions.
 
 ## P0 — Interpret symptoms
+
+For a local recording, run the scoped practice suite from the DSA10days root and inspect its forked JVM:
+
+```powershell
+mvn -B -Passessment-mastery '-Dmastery.perf=true' '-DargLine=-XX:StartFlightRecording=filename=target/assessment-mastery/java-practice.jfr,settings=profile,dumponexit=true' test
+jfr summary target/assessment-mastery/java-practice.jfr
+```
+
+Find allocation samples and GC phases in the event summary. In JDK Mission Control, align a pause with the test timeline and inspect the allocating stacks. Use this run to rehearse reading evidence from a JVM recording.
+
 - Heap rises after full collections → inspect retained objects, dominators, GC roots.
 - High allocation + stable live set → allocation churn rather than necessarily leak.
 - High CPU → thread CPU, repeated dumps, JFR profiling; distinguish GC and application.

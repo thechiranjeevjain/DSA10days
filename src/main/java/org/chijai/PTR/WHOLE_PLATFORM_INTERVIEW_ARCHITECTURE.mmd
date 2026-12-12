@@ -1,0 +1,179 @@
+---
+title: Trading Platform Architecture · Gen4 Repository Notes
+---
+flowchart TB
+   %% Private study diagram. Source: supplied Gen4 repository findings and corrections.
+   %% Repository observations describe the inspected scope, not every deployment.
+   subgraph EDGE["People and clients"]
+       MEMBER(["Member"])
+       OPERATOR(["Risk operator"])
+       BROWSER(["Browser"])
+   end
+
+   subgraph GATEWAYS["Gateways and feeds - separate containers"]
+       FIXG["FIX: fix-gwy, fix-dc, fix-mds, fix-clearing"]
+       OUCHG["mme-ouch<br/>OUCH order entry"]
+       FEEDG["itch and mdf<br/>soup, mold, glimpse, rewind"]
+       INTGW["Internal gateways<br/>gwy, hurl, np-gwy, nrtc-gwy"]
+       DROP["drop-soup<br/>Trade drop copy"]
+       KAFKA_DROP["Kafka drop producer image<br/>Outside the reviewed Compose bundle"]
+   end
+
+   BUS{{"dsf-main / ICore<br/>Native sequencer, partition routing, mapped store, disk journal<br/>Shared dsf-run runtime volume at /dsf/run"}}
+
+   subgraph MEJVM["me-main JVM - partitioned, nptr profile"]
+       ME["Matching engine<br/>Order books"]
+       PTR["PTR plug-in Gen4 / Gen3<br/>In-process callback, reject on error"]
+   end
+
+   MEREST["me-rest<br/>REST /mme/api"]
+
+   subgraph RDM["Reference data"]
+       RDMC["rdm-rdm, datastore, rdp, obg<br/>rdm-upgrade runs Liquibase"]
+       RDMR["rdm-rest and rdm-ui"]
+   end
+
+   subgraph RX4["Risk Gen4 - separate Spring JVMs"]
+       XI["rx-init"]
+       XC["rx-config<br/>limits, ref-data inputs"]
+       XH["rx-history<br/>replayable exposure state"]
+       XM["rx-main<br/>post-trade exposure, breaches, mass cancel"]
+       XA["rx-auditsrv"]
+       XN["rx-notify<br/>email, SMTP"]
+       XR["rx-rest<br/>OAuth2 JWT, SSL off by default"]
+       XNM["rx-ncdmain<br/>UI backend"]
+       XNW["rx-ncdweb<br/>UI web"]
+   end
+
+   subgraph RX3["Risk Gen3 components in the bundle"]
+       X3S["rx-srv, rx-audit<br/>image mme-rxserver"]
+       X3W["rx-wsgwy<br/>image mme-rxwsgwy"]
+       X3UI["mme-ptr-ui<br/>React / Vite, /api polling"]
+   end
+
+   subgraph SVC["Handlers and services"]
+       AUTH["mme-authenticator"]
+       MISC["session, trade and price handlers<br/>sm, th, ph, qm, af, de-gwy"]
+   end
+
+   KC["Keycloak<br/>OIDC IdP"]
+   PG[("PostgreSQL 15.4<br/>RDM and Keycloak in the reviewed layout")]
+   HISTFILES[("History files<br/>Persisted exposure state / replay")]
+   AUDITFILES[("Rolling JSON audit files")]
+   SNAP["Snapshot server<br/>soup 54005, nff-snapshot-primary"]
+   KAFKA{{"Kafka<br/>external, no broker in compose"}}
+   METRICS["Metrics sidecars<br/>ops-sidecar, statsd-exporter"]
+
+   MEMBER <-->|"FIX over TCP"| FIXG
+   MEMBER <-->|"OUCH over TCP"| OUCHG
+   FEEDG -->|"ITCH over SoupBinTCP"| MEMBER
+   FEEDG -.->|"ITCH over MoldUDP64 UDP multicast"| MEMBER
+   FIXG <-->|"Typed internal messages"| BUS
+   OUCHG <--> BUS
+   FEEDG <--> BUS
+   INTGW <--> BUS
+   BUS -->|"orders"| ME
+   ME -->|"acks, trades"| BUS
+   ME <-->|"in-process Java call"| PTR
+   BUS <--> XC
+   BUS <--> XM
+   BUS -->|"journal replay"| XH
+   BUS -->|"commands, config"| XA
+   BUS -->|"MmeBreachCommand and config · registered consumer"| XN
+   %% Consumer registration is reported in the source notes. End-to-end notification conditions and hysteresis were not traced.
+   BUS <--> XR
+   BUS <--> XNM
+   BUS <--> RDMC
+   BUS <--> AUTH
+   BUS <--> MISC
+   BUS -->|"Trade events"| DROP
+   BUS -.->|"Optional Kafka producer path"| KAFKA_DROP
+   KAFKA_DROP -.->|"Kafka protocol · external broker"| KAFKA
+   BUS -->|"Config, breach and mass cancel via engine message registry<br/>Order messages queued until ConfigLoaded"| PTR
+   %% The bus-to-registry ingress is reported. The exact update path for each individual plug-in cache remains untraced.
+   BUS <--> X3S
+   X3S <--> X3W
+   XH <-->|"persist, replay"| HISTFILES
+   XA -->|"JSON records"| AUDITFILES
+   RDMC --- PG
+   KC --- PG
+   RDMR --> RDMC
+   SNAP -.->|"snapshot before start"| ME
+   BUS -->|"stats"| METRICS
+
+   OPERATOR -->|"REST / JWT · HTTPS termination depends on deployment"| XR
+   XR -.->|"JWK fetch"| KC
+   BROWSER -->|"HTTPS"| XNW
+   XNW -->|"WSS"| XNM
+   XNM -->|"REST /mme/api"| MEREST
+   BROWSER -.->|"OIDC redirect"| KC
+   BROWSER -->|"HTTP"| RDMR
+   BROWSER -->|"HTTPS /api csrf, auth, poll 5s, heartbeat 15s"| X3W
+   X3UI --- X3W
+
+   subgraph HA["High availability and recovery"]
+       direction LR
+       ETCD[("etcd StatefulSet<br/>Raft quorum, leases")]
+       NFF["NFF sidecar<br/>election, heartbeat, fixed-delay retry 500 ms"]
+       ROLES["Primary / standby<br/>validate sequence and time, self-fence"]
+       JOURNAL[("Message journal<br/>warm standby catches up by sequence")]
+       ETCD <-->|"gRPC over TLS"| NFF
+       NFF -->|"SetRole"| ROLES
+       ROLES <-->|"replay"| JOURNAL
+   end
+
+   subgraph STARTORDER["Start order - SNAPSHOT_BEFORE"]
+       direction LR
+       S1["rdm_rdp, rx-config"] --> S2["rx-history"] --> S3["rx-main, rx-notify, rx-rest, rx-auditsrv, rx-ncdmain"] --> S4["me-main"]
+   end
+
+   subgraph RECOVERY["Recovery and retry - what the code does"]
+       direction LR
+       R1["OUCH / ITCH sessions<br/>resume by sequence from Store<br/>rewind max 1000 per pass"]
+       R2["Heartbeat timers<br/>drop silent sessions"]
+       R3["TMC failover<br/>MME_RDM_TMC_FAILED for pending requests"]
+       R4["Unverified in the reviewed code<br/>Backoff, jitter, circuit breaker and FIX ResendRequest"]
+       R1 ~~~ R2 ~~~ R3 ~~~ R4
+   end
+
+   subgraph DELIVERY["Build, package, install"]
+       direction LR
+       TC["classic: TeamCity<br/>make docker-kits, docker-image"]
+       GL["mme-operations, mme-components-package, mme: GitLab CI"]
+       ART[("Artifactory<br/>RPM release / snapshot, JARs, images")]
+       TDW["TDW (Deployment Web)<br/>Repo-to-subsystem mapping and release notes"]
+       RPMK["RPM kits<br/>Name ss-customization, versioned dir plus cur symlink"]
+       GOI["go_install_system.pl<br/>ssh, rsync, rpm -Uvh, go first"]
+       ONPREM["RHEL nodes<br/>/opt/omex, am process manager<br/>configure, start cold, health-check"]
+       COMPOSE["Compose bundle<br/>62 services, 58 images, make up"]
+       SDP["nff-onprem<br/>playbook, CLI, agent, etcd store"]
+       HELM["Helm on Kubernetes<br/>EKS Anywhere target in reviewed values and tests<br/>HAProxy ingress, AWS NLB variant"]
+       CLOUD_GAP["Managed EKS and cert-manager<br/>Deployment details unverified"]
+       TC --> ART
+       GL --> ART
+       TDW ~~~ ART
+       ART --> RPMK
+       RPMK --> GOI
+       GOI --> ONPREM
+       ART --> COMPOSE
+       ART --> SDP
+       ART --> HELM
+       HELM ~~~ CLOUD_GAP
+   end
+
+   subgraph KEY["Legend"]
+       direction LR
+       PERSON_KEY(["Person"]) ~~~ SERVICE_KEY["Service"] ~~~ STORE_KEY[("Persistent store")] ~~~ MSG_KEY{{"Messaging"}}
+   end
+
+   classDef messaging fill:#fff1d5,stroke:#c89a4e
+   classDef store fill:#fff,stroke:#869cb3
+   classDef service fill:#eaf3ff,stroke:#93b3db
+   classDef risk fill:#f2eafa,stroke:#bda5d6
+   classDef gap fill:#fdeaea,stroke:#d08a8a
+   class BUS,KAFKA,MSG_KEY messaging
+   class PG,HISTFILES,AUDITFILES,ETCD,JOURNAL,ART,STORE_KEY store
+   class FIXG,OUCHG,FEEDG,INTGW,DROP,KAFKA_DROP,SERVICE_KEY service
+   class XI,XC,XH,XM,XA,XN,XR,XNM,XNW risk
+   class R4,CLOUD_GAP gap
+   style MEJVM fill:#f3faf6,stroke:#91bda9

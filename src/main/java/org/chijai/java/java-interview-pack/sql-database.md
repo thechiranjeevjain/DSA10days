@@ -3,6 +3,9 @@
 **Baseline:** Java 17+ (Java 21 features marked), Spring Boot 3.x, PostgreSQL where applicable. P0 = closed-book recall; P1 = explain and implement with documentation. Snippets are focused fragments, not standalone projects.
 
 ## P0 — Query templates (PostgreSQL)
+
+For an executable SQLite practice set, write the latest-order query, the execution-ID audit and the running total before opening the [worked order queries](../../../../../../../sql/order-analytics/queries.sql). The [fixtures](../../../../../../../sql/order-analytics/fixtures.sql) include same-time orders, an exact threshold and a retransmitted execution. Run `py -3 sql/order-analytics/verify.py` from the repo root.
+
 ```sql
 SELECT h.id, COUNT(b.id) AS confirmed_count
 FROM hotels h LEFT JOIN bookings b

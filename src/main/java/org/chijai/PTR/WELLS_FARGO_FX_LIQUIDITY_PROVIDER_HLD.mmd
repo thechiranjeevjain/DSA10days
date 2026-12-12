@@ -1,0 +1,95 @@
+---
+title: Wells Fargo FX Liquidity Provider
+config:
+  htmlLabels: false
+  theme: base
+  themeCSS: |
+    .flowchartTitleText { font-size: 27px !important; font-weight: 700; }
+    .cluster-label { font-weight: 700; }
+    .cluster-label text { font-weight: 700 !important; fill: #182c48 !important; }
+    .edgeLabel rect.background { opacity: 1 !important; }
+  themeVariables:
+    fontFamily: 'Arial'
+    fontSize: '18px'
+    lineColor: '#384c6a'
+    edgeLabelBackground: '#ffffff'
+    clusterBkg: '#f7faff'
+    clusterBorder: '#949fb2'
+  flowchart:
+    nodeSpacing: 28
+    rankSpacing: 16
+    wrappingWidth: 140
+    padding: 10
+    diagramPadding: 12
+    subGraphTitleMargin:
+      top: 8
+      bottom: 8
+    useMaxWidth: true
+    curve: monotoneX
+---
+flowchart TB
+    %% Blue = publicly confirmed workflow. Arrow labels summarize business content.
+    %% Amber = assumed design. Internal event names and fields are illustrative.
+    %% FIX examples use MsgType (tag 35) and vary by venue profile.
+    %% FXSpotStream confirms Wells Fargo's participation and offers a client FIX API.
+    %% Wells Fargo's bank-side wires and exact message profiles are undisclosed in these sources.
+    %% https://www.wellsfargo.com/assets/pdf/commercial/international/fx-last-look-disclosure_a11y.pdf
+    %% https://www.wellsfargo.com/assets/pdf/commercial/international/fx-dbpd-us.pdf
+    %% https://www.fxspotstream.com/2024/01/16/wells-fargo/
+    %% https://www.fxspotstream.com/become-a-client/
+    %% https://www.fixtrading.org/standards/fix-protocol/
+    %% https://archive.fixtrading.org/online-specification/business-area-trade/
+    %% https://www.fixtrading.org/wp-content/uploads/download-manager-files/FIX_Session_Layer_June_2020.pdf
+
+    subgraph PUBLIC["PUBLICLY CONFIRMED FLOW · FXSpotStream client FIX API confirmed · FIX message types are examples"]
+        direction LR
+        QUOTE["Wells Fargo<br/>FX pricing<br/>Indicative quotes"]
+        CHANNEL["Trading channels<br/>ECN, WATS,<br/>institutional API<br/>Wells Fargo is an<br/>FXSpotStream LP"]
+        CLIENT(["Institutional FX client"])
+        LOOK{"Last look<br/>Validity, credit,<br/>freshness, size,<br/>burst and price<br/>where applicable"}
+        FILL["Execution<br/>Full or partial fill<br/>where applicable"]
+        REJECT["Rejection<br/>Failed check or timeout<br/>may lead to rejection"]
+
+        QUOTE -->|"Indicative quote<br/>Pair, rate, size<br/>Bank wire undisclosed"| CHANNEL
+        CHANNEL -->|"Streamed price and size<br/>FIX example · Quote (S)"| CLIENT
+        CLIENT -->|"Trade request<br/>Pair, side, size, rate<br/>FIX example · NewOrderSingle (D)"| CHANNEL
+        CHANNEL -->|"Transaction request<br/>Trade terms<br/>Bank wire undisclosed"| LOOK
+        LOOK -->|"Accept decision<br/>Approved trade terms<br/>Internal wire undisclosed"| FILL
+        LOOK -->|"Reject decision<br/>Failed check or timeout<br/>Internal wire undisclosed"| REJECT
+        FILL -->|"Fill via channel<br/>Executed price and size<br/>FIX example · ExecutionReport (8)"| CLIENT
+        REJECT -->|"Rejection via channel<br/>Request outcome<br/>FIX example · ExecutionReport (8)<br/>Rejected"| CLIENT
+    end
+
+    subgraph DESIGN["ASSUMED DESIGN · Internal event schemas, transport and venue recovery profile are unverified"]
+        direction LR
+        FEED[/"Market and venue<br/>adapter<br/>Prices, fills, sessions"/]
+        PRICING["Price and publish<br/>Bid, offer and size<br/>Publish only while enabled"]
+        BOOK["Book confirmed fills<br/>Dedupe by venue + ExecID<br/>Update exposure<br/>and inventory"]
+        LOG[("Execution journal<br/>Fills and checkpoints")]
+        HOLD["Pause affected quotes<br/>Withdraw if supported<br/>FIX example · QuoteCancel (Z)<br/>Track unknown quote status"]
+        SYNC["Reconnect and reconcile<br/>Refresh prices<br/>Recover fills"]
+        PEER["Venue or feed peer<br/>FIX where supported"]
+        READY{"Ready to quote?<br/>Fresh prices<br/>Reconciled fills<br/>One active publisher"}
+
+        FEED -.->|"Price event<br/>Pair, bid, offer, sequence"| PRICING
+        FEED -.->|"Live or late fill<br/>Execution ID, price, quantity"| BOOK
+        FEED -.->|"Feed gap, stale price<br/>or disconnect event"| HOLD
+        HOLD -.->|"Recovery request<br/>Session, last sequence"| SYNC
+        SYNC -.->|"FIX examples<br/>Logon (A), ResendRequest (2)<br/>MarketDataRequest (V)<br/>on supported feeds"| PEER
+        PEER -.->|"FIX examples<br/>Replayed fills (8) or<br/>SequenceReset (4) with GapFill<br/>Market-data snapshot (W)<br/>if supported"| SYNC
+        SYNC -.->|"Recovered fills<br/>Venue execution status"| BOOK
+        BOOK <-.->|"Write fills + checkpoint<br/>Read fills after checkpoint"| LOG
+        BOOK -.->|"Reconciled exposure<br/>Fill checkpoint"| READY
+        READY -.->|"Enable quoting<br/>Current publisher"| PRICING
+        READY -.->|"Remain paused<br/>Readiness check failed"| HOLD
+    end
+
+    PUBLIC ~~~ DESIGN
+
+    classDef confirmed fill:#e7f3ff,stroke:#245486,stroke-width:1.6px,color:#152d49;
+    classDef assumed fill:#fff3dc,stroke:#9b5e13,stroke-width:1.6px,stroke-dasharray:5 3,color:#493213;
+    linkStyle default stroke-width:1.8px;
+    class QUOTE,CHANNEL,CLIENT,LOOK,FILL,REJECT confirmed;
+    class FEED,PRICING,BOOK,LOG,HOLD,SYNC,PEER,READY assumed;
+    style PUBLIC fill:#f4f9ff,stroke:#245486,stroke-width:1.5px
+    style DESIGN fill:#fffbf0,stroke:#9b5e13,stroke-width:1.5px

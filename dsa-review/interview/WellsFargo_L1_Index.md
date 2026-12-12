@@ -1,10 +1,25 @@
 # Wells Fargo L1 · the study route until the interview
 
-**Start here.** Explain the project on your résumé, re-solve Team Formation from a blank editor, then run the two-order exposure race. Those three reps exercise the most likely follow-up themes in the recruiter briefing. One topic index serves this interview. The Java, DSA, SQL, Spring and design links open the shared material used for any company.
+Create a fresh [Java interview session](../../../../../interview-sessions/README.md) and run Main in IntelliJ. Use that window for the coding reps below. Start with your project explanation, Team Formation and the two-order exposure race.
 
-The recruiter emphasized electronic trading, hands-on coding and problem-solving. The supplied JD also names multithreaded Java, exchange connectivity, low-latency diagnosis and messaging. Project depth is a high-priority inference from the role and résumé. The questions and sequence below are rehearsal choices. **Calendar check:** the message says “Mon, 3rd Dec”; December 3, 2026 is Thursday. Use the confirmed calendar event for the day and time. Teams setup is at the bottom.
+The recruiter emphasized electronic trading, hands-on coding and problem-solving. The supplied JD names multithreaded Java, exchange connectivity, low-latency diagnosis and messaging. Prepare a project walkthrough that you can defend with specific examples of your own work. Use the confirmed calendar event for the time and joining details.
 
-[Study order](#ranked-study-order) · [Assessment replay](#live-assessment-replay) · [Résumé defense](#résumé-defense) · [Recall and coding](#what-to-recall-and-what-to-code) · [Design drawings](#whiteboard-two-designs) · [Time budget](#time-budget)
+[Practice blocks](#practice-blocks) · [Study order](#ranked-study-order) · [Assessment replay](#live-assessment-replay) · [Résumé defense](#résumé-defense) · [Recall and coding](#what-to-recall-and-what-to-code) · [Design drawings](#whiteboard-two-designs)
+
+## Practice blocks
+
+Start each block from a blank editor or whiteboard. Run one normal case and one boundary case, then handle a changed requirement before opening a reference. Keep moving on the first pass. Revisit misses during the last block.
+
+| Block | Time | Follow this sequence | Evidence to produce |
+| ---: | ---: | --- | --- |
+| 1 | 30 min | [Résumé defense](#résumé-defense) and the [project diagram](#current-project-hld). Rehearse introduction, one decision you owned and one incident. | A 60-second opening, a two-minute diagram explanation, and an exact flow through one check you worked on. |
+| 2 | 60 min | [Assessment replay](#live-assessment-replay). Team Formation 20, subset capacity 25, message delivery 15. | Working Java, normal and edge tests, then one mutation per problem. |
+| 3 | 50 min | [Core Java examples](#what-to-recall-and-what-to-code) for 20. Rebuild the bounded executor and walk the publication invariant for 15. Do exposure reservation and race reasoning for 15. | Type a map/comparator example, explain the worker/queue/rejection behavior, and show the atomic check-and-update boundary. [Concurrency Java](../../src/main/java/org/chijai/java/ConcurrencyDrills.java) · [Tests](../../src/test/java/org/chijai/java/ConcurrencyDrillsTest.java) |
+| 4 | 55 min | [p99 diagnosis](#p99-diagnosis-drill) for 15, [protocol and recovery](#trading-and-messaging-checks) for 15, [risk LLD and project HLD](#whiteboard-two-designs) for 25. | Explain one observation that distinguishes GC from queueing, draw the state owner, and walk a lost acknowledgment or partial fill. |
+| 5 | 50 min | REST pagination 15, SQL 20, Spring 15. Follow rows 11–13 of the ranked table. | Mock a failed later page, write latest-per-product and one execution query, then trace validation and transaction handling through Booking. [Order SQL](../../sql/order-analytics/queries.sql) · [Order fixtures](../../sql/order-analytics/fixtures.sql) |
+| 6 | 40 min | Close the notes. Use the workbench for a 20-minute coding prompt, 10 minutes of project or design probing, and 10 minutes to fix the biggest miss. | One timestamped attempt with code, a failing case, the fix and a brief oral explanation. |
+
+With two hours or less, use the [short routes](#time-budget). With more time, repeat the weakest block on an unseen variant before reading deeper references.
 
 ## Ranked study order
 
@@ -64,6 +79,15 @@ Your résumé supports eight years in financial software, Nasdaq NPTR/MME work o
 | **Mentoring and Scrum** | Which specific design or debugging behavior changed after your involvement? | Generic ceremonies or claiming sole credit for team outcomes. | One decision you coached, the feedback you gave, and an observable result. |
 
 Rehearse **three STAR stories** twice each: a risk feature or correctness bug, a production escalation, and a release or migration conflict. Use 10 sec context, 10 sec task/constraint, 45 sec actions and 15 sec result. Then answer these in order: “What exactly did you implement?”, “What failed?”, “Why choose this design?”, “What did you measure or observe?”, “What would you change now?”
+
+### Answer when experience is limited
+
+| Situation | Say it directly, then show reasoning |
+| --- | --- |
+| Only practised a technology locally | “My hands-on work with this is a local exercise. I tested [a real case]. In production I would first verify [the specific delivery, latency or recovery contract].” |
+| Someone else implemented the subsystem | “I owned [your component]. I worked at the boundary where [actual input/output]. The other team owned [their component]. Here’s how I would investigate across that boundary.” |
+| The problem is unfamiliar | “Let me restate the contract and work through a small example. I can establish a correct baseline first.” Then derive a test, code the baseline and identify its biggest cost. |
+| You spot your own error | “That condition miscounts equal endpoints. I’ll fix the inequality and retest a touching pair.” Use the actual mistake you found. |
 
 ## What to recall and what to code
 
@@ -148,6 +172,7 @@ From the DSA10days root:
 ```powershell
 mvn -B -Passessment-mastery '-Dtest=ExposureReservationLedgerTest' test
 mvn -B -Passessment-mastery test
+py -3 sql/order-analytics/verify.py
 py -3 sql/price-history/verify.py
 ```
 
@@ -160,6 +185,8 @@ The shared assessment profile uses Java 17 and runs offline fixtures. Booking is
 | Booking controller | Five tests passed. |
 | Mixed Java practice bank | Java 17 compilation and smoke runner passed after the move. |
 | Full DSA10days Maven build | Pre-existing duplicate PTR types and a symbol error in CashAllocationMarginBreach prevent compilation. Use the scoped profile above for the labs. |
+
+On 8 December 2026, the expanded scoped suite passed 31 tests, including two core Java concurrency drills. All five order analytics queries passed. The standalone workbench passed its smoke test and ran from both Maven-compiled classes and Java source-file mode.
 
 [Shared assessment labs and earlier evidence](../solutions/assessment-labs/README.md#implementation-report)
 

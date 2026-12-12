@@ -430,7 +430,7 @@ Do not continue the Goldman breadth list before checking Point72's company-speci
 
 ### Wells Fargo and later company interviews
 
-Open [Wells Fargo Master Revision](WellsFargo_Master_Revision_DSA_LLD_HLD.md) only when Wells Fargo is the next scheduled gate.
+Open [Wells Fargo L1 index](WellsFargo_L1_Index.md) only when Wells Fargo is the next scheduled gate.
 
 Company master always outranks the generic library.
 
