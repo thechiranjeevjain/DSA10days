@@ -26,6 +26,19 @@ Repeat from turn 1 after turn 4. Once a month, use your Thursday slot for a time
 - [ ] **5 min** — Capture one work example in three lines.
 - [ ] **10 min** — Check one role you'd consider or reconnect with one person.
 
+#### First four Fridays after joining a new job
+
+Use one 30-minute session each Friday. Spend **15 minutes on the prompt**, **5 minutes capturing one interview-safe work story** (problem, decision, result), and **10 minutes on the career action** in the same row.
+
+| Friday | Technical prompt · 15 min | Career action · 10 min |
+| --- | --- | --- |
+| 1 · DSA | **LeetCode 3 — Longest Substring Without Repeating Characters** ([ranked table](01_ZERO_TO_HERO_RANKED_TABLE.md)). Write the Java loop from memory, trace `abba`, and state what makes the current window valid. | Check one role you'd genuinely take. |
+| 2 · Java concurrency | **J6 — What happens when a bounded executor queue fills?** Give a two-minute answer about what happens to a new task and when the rejection policy kicks in. Describe one way you'd test it. | Check in with a former colleague. |
+| 3 · Low-level design | **Parking Lot.** Sketch `park` and `unpark`, then write pseudocode for a successful park and a duplicate attempt. State how you keep one active ticket per vehicle. | Check one role you'd genuinely take. |
+| 4 · System design | **Design a short-link service.** Draw the create and redirect paths, walk through a cache miss, and name the first failure you'd handle. | Turn your strongest work story into a résumé bullet. |
+
+The Friday 2–4 prompts come from the [existing design and Java decks](SEP_20_30_2026_INTERVIEW_READY_HOURLY_WINS.md#fixed-design-and-java-decks--no-morning-topic-choice). Stop at 30 minutes. If there's a fifth Friday, repeat the hardest technical prompt and use the usual 5-minute story and 10-minute career slots.
+
 If you miss a week, resume with your next practice turn.
 
 ## Historical architecture and source map
