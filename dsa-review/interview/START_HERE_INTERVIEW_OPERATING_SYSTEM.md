@@ -22,7 +22,7 @@ Repeat from turn 1 after turn 4. Once a month, use your Thursday slot for a time
 
 ### Busy week · 30 minutes total
 
-- [ ] **15 min** — Attempt one prompt from Tuesday or Thursday, or repair one gap from the ledger.
+- [ ] **15 min** — Attempt the next Friday prompt, or repair one gap in the same domain.
 - [ ] **5 min** — Capture one work example in three lines.
 - [ ] **10 min** — Check one role you'd consider or reconnect with one person.
 
@@ -37,9 +37,20 @@ Use one 30-minute session each Friday. Spend **15 minutes on the prompt**, **5 m
 | 3 · Low-level design | **Parking Lot.** Sketch `park` and `unpark`, then write pseudocode for a successful park and a duplicate attempt. State how you keep one active ticket per vehicle. | Check one role you'd genuinely take. |
 | 4 · System design | **Design a short-link service.** Draw the create and redirect paths, walk through a cache miss, and name the first failure you'd handle. | Turn your strongest work story into a résumé bullet. |
 
-The Friday 2–4 prompts come from the [existing design and Java decks](SEP_20_30_2026_INTERVIEW_READY_HOURLY_WINS.md#fixed-design-and-java-decks--no-morning-topic-choice). Stop at 30 minutes. If there's a fifth Friday, repeat the hardest technical prompt and use the usual 5-minute story and 10-minute career slots.
+The Friday 2–4 prompts come from the [existing design and Java decks](SEP_20_30_2026_INTERVIEW_READY_HOURLY_WINS.md#fixed-design-and-java-decks--no-morning-topic-choice).
 
-If you miss a week, resume with your next practice turn.
+#### Rolling Friday schedule
+
+After the first four Fridays, repeat **DSA → Java/backend → low-level design → system design**. Keep the same **15 minutes of practice, 5 minutes for a work story, and 10 minutes for the career action**. The next turn after system design is DSA, even if it falls in the same calendar month.
+
+| Turn | Next prompt after the first cycle | What to pick on later cycles | Career action · 10 min |
+| --- | --- | --- | --- |
+| 1 · DSA | **A01 — Two Sum.** Code it cold, then test a case where the two values are equal. | Continue through A01–A24 in the [DSA pattern wheel](DSA_PATTERN_WHEEL_24.md#anchor-order--one-implementation-move-per-row). | Check one role you'd take. |
+| 2 · Java/backend | **J7 — How do you time out and cancel a `CompletableFuture` chain?** Give a two-minute answer and describe one test. | Take the next J-number from the [Java/backend deck](SEP_20_30_2026_INTERVIEW_READY_HOURLY_WINS.md#fixed-design-and-java-decks--no-morning-topic-choice). | Check in with a former colleague. |
+| 3 · Low-level design | **LRU Cache.** Sketch `get` and `put`, then trace one eviction. | Take the next project in the [LLD ranking](../../../../LLDProjects/docs/LLD_LEARNING_ORDER_ROI_RANKING.md). | Check one role you'd take. |
+| 4 · System design | **Notification Platform.** Sketch delivery and trace what happens when a provider fails. | Take the next HLD prompt from the [design deck](SEP_20_30_2026_INTERVIEW_READY_HOURLY_WINS.md#fixed-design-and-java-decks--no-morning-topic-choice). | Turn one work story into a résumé bullet. |
+
+Stop at 30 minutes and note your next turn. If you miss a Friday, pick up with the same turn on your next Friday. If you get stuck on a prompt, record the exact gap and continue to the next domain the following week. Use your next turn in the affected domain for one retry, then resume that list. When you reach the end of any list, start that list again.
 
 ## Historical architecture and source map
 
