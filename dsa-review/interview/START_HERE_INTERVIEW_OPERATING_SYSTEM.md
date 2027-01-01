@@ -1,9 +1,36 @@
-# Historical architecture and source map
+# Interview preparation
 
-> **CURRENT ENTRY POINT:** Use only [V8.6 — Master 60-Session Interview, Engineering and Career Spiral](V8_COMPLETE_HYBRID_12_WEEK_ENGINEERING_CAREER_OS.md). Its sole `▶ SESSION` selects ordinary work and stores the evidence state.
+Use the weekly routine when you're settled in a role or starting a new one. For a structured interview-prep cycle or an active search, open [V8.6 — Master 60-Session Interview, Engineering and Career Spiral](V8_COMPLETE_HYBRID_12_WEEK_ENGINEERING_CAREER_OS.md). V8's current session and evidence are tracked in that file.
 
-> Everything below is retained for provenance and source discovery. Its old queue names, clocks, pointers, and quotas are superseded and must not select work.
+## Weekly interview readiness
 
+### Standard week · 2 hours
+
+- [ ] **Tuesday · 30 min** — Alternate one problem from the [DSA10days ranked table](01_ZERO_TO_HERO_RANKED_TABLE.md) and one exercise from the [Concurrency practice ranking](../../../../Concurrency/src/main/java/org/chijai/practice/docs/CONCURRENCY_PRACTICE_BY_RANK.md). Start cold. If you hit a recurring gap, record it in the [Active Recall Failure Ledger](ACTIVE_RECALL_FAILURE_LEDGER.md).
+- [ ] **Thursday · 45 min** — Take the next turn below. Explain one trade-off or walk through one failure aloud.
+- [ ] **Friday · 15 min** — Capture one interview-safe example from work in three lines: the problem, your decision, and the result. Tell it aloud in two minutes.
+- [ ] **Weekend · 30 min** — Check a few senior Java or backend roles you'd consider. Every other week, spend part of the slot catching up with a former colleague or recruiter.
+
+| Thursday turn | Existing guide | Practice |
+| --- | --- | --- |
+| 1 | [LLDProjects ranked guide](../../../../LLDProjects/docs/LLD_LEARNING_ORDER_ROI_RANKING.md) | Sketch the interfaces and implement one core flow. |
+| 2 | [SystemDesignProjects learning order](../../../../SystemDesignProjects/LEARNING-ORDER.md) | Draw one design from memory and walk through a failure. |
+| 3 | **Backend5** · [Web Server](../../../../SystemDesignProjects/web-server-lab/README.md), [Cache](../../../../SystemDesignProjects/cache-lab/README.md), [Message Queue](../../../../SystemDesignProjects/message-queue-lab/README.md), [Mini KV](../../../../SystemDesignProjects/mini-kv-storage-engine/README.md), [Distributed Database](../../../../SystemDesignProjects/distributed-database/README.md) | Pick one backend lab and trace one operation and its failure behavior. |
+| 4 | [TradingLab senior rounds](../../../../../trading-lab/curriculum/SENIOR_ROUNDS.md) | Pick one prompt and defend the invariant and recovery behavior. |
+
+Repeat from turn 1 after turn 4. Once a month, use your Thursday slot for a timed mock and turn your strongest work example into a résumé bullet or interview story.
+
+### Busy week · 30 minutes total
+
+- [ ] **15 min** — Attempt one prompt from Tuesday or Thursday, or repair one gap from the ledger.
+- [ ] **5 min** — Capture one work example in three lines.
+- [ ] **10 min** — Check one role you'd consider or reconnect with one person.
+
+If you miss a week, resume with your next practice turn.
+
+## Historical architecture and source map
+
+> The remaining sections are historical references for older queues, clocks, and source links.
 
 ## Current routing — first applicable row wins
 

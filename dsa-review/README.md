@@ -4,6 +4,8 @@ This folder turns the existing Java solutions into an interview-prep system.
 
 The goal is active recall, not rereading. Use the generated cockpit to decide what to study first, use the pattern files when a topic is weak, then use scripts to drill and track review state.
 
+For a recurring routine while employed, start with [Weekly interview readiness](interview/START_HERE_INTERVIEW_OPERATING_SYSTEM.md#weekly-interview-readiness).
+
 ## What Each Folder Does
 
 | Path | Role |
